@@ -31,6 +31,7 @@ import { formatPhoneNumber } from '../../../../shared/validators/phone.validator
 export class PatientListComponent implements OnInit {
   @Output() addPatient = new EventEmitter<void>();
   @Output() editPatient = new EventEmitter<Patient>();
+  @Output() importCsv = new EventEmitter<void>();
 
   private readonly patientService = inject(PatientService);
   private readonly toastService = inject(ToastService);

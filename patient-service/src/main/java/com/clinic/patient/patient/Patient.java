@@ -81,6 +81,9 @@ public class Patient {
     @Column(name = "merged_into_id")
     private Long mergedIntoId;
 
+    @Column(name = "link_master_id")
+    private Long linkMasterId;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

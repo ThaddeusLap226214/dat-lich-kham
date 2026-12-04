@@ -40,6 +40,10 @@ public final class RoleRules {
         rule(WRITE, "/api/v1/work-schedules/**", ADMIN),
 
         rule(READ, "/api/v1/patients", RECEPTIONIST_DOCTOR),
+        rule(READ, "/api/v1/patients/masters/**", RECEPTIONIST_DOCTOR),
+        rule(WRITE, "/api/v1/patients/masters/**", RECEPTIONIST),
+        rule(WRITE, "/api/v1/patients/import-csv", RECEPTIONIST),
+        rule(WRITE, "/api/v1/patients/*/unlink-master", RECEPTIONIST),
         rule(READ, "/api/v1/patients/*/merge-history", RECEPTIONIST),
         rule(WRITE, "/api/v1/patients/*/identity", RECEPTIONIST),
         rule(WRITE, "/api/v1/patients/*/unmerge", RECEPTIONIST),

@@ -6,6 +6,9 @@ import com.clinic.patient.duplicate.DuplicateCandidate;
 import com.clinic.patient.duplicate.DuplicateCandidateRepository;
 import com.clinic.patient.duplicate.DuplicateReason;
 import com.clinic.patient.duplicate.MatchScorer;
+import com.clinic.patient.master.PatientMaster;
+import com.clinic.patient.master.PatientMasterRepository;
+import com.clinic.patient.merge.MergeHistoryRepository;
 import com.clinic.patient.patient.dto.AddIdentityRequest;
 import com.clinic.patient.patient.dto.CreatePatientResponse;
 import com.clinic.patient.patient.dto.PatientRequest;
@@ -36,7 +39,13 @@ class PatientServiceTest {
     private PatientRepository patientRepository;
 
     @Mock
+    private PatientMasterRepository patientMasterRepository;
+
+    @Mock
     private DuplicateCandidateRepository duplicateCandidateRepository;
+
+    @Mock
+    private MergeHistoryRepository mergeHistoryRepository;
 
     @Mock
     private MatchScorer matchScorer;
@@ -45,7 +54,52 @@ class PatientServiceTest {
 
     @BeforeEach
     void setUp() {
-        patientService = new PatientService(patientRepository, duplicateCandidateRepository, matchScorer, 14);
+        lenient().when(patientMasterRepository.save(any(PatientMaster.class))).thenAnswer(inv -> {
+            PatientMaster m = inv.getArgument(0);
+            if (m.getId() == null) {
+                m.setId(100L);
+            }
+            return m;
+        });
+        patientService = new PatientService(
+            patientRepository, patientMasterRepository, duplicateCandidateRepository,
+            mergeHistoryRepository, matchScorer, 14);
+    }
+
+    @Test
+    void create_ganLinkMasterIdKhiTrungHoSoGocVaDeNullKhiKhongTrung() {
+        PatientMaster master = new PatientMaster();
+        master.setId(99L);
+        when(patientMasterRepository.findFirstByIdTypeAndIdNumberAndStatus(
+            IdType.CCCD, "079085001234", PatientStatus.ACTIVE))
+            .thenReturn(Optional.of(master));
+        when(patientRepository.findByIdTypeAndIdNumberAndStatus(
+            IdType.CCCD, "079085001234", PatientStatus.ACTIVE))
+            .thenReturn(Optional.empty());
+        when(patientRepository.save(any(Patient.class))).thenAnswer(inv -> {
+            Patient p = inv.getArgument(0);
+            p.setId(10L);
+            return p;
+        });
+
+        PatientRequest matchedReq = new PatientRequest(
+            "Nguyễn Văn An", LocalDate.of(1985, 3, 12), Gender.MALE,
+            "0901111111", null, null, IdType.CCCD, "079085001234", null, null, null);
+        CreatePatientResponse matchedRes = patientService.create(matchedReq, 1L, "RECEPTIONIST");
+        assertThat(matchedRes.patient().linkMasterId()).isEqualTo(99L);
+
+        when(patientMasterRepository.findByNormalizedNameAndDateOfBirthAndStatus(any(), any(), eq(PatientStatus.ACTIVE)))
+            .thenReturn(List.of());
+        when(patientMasterRepository.save(any(PatientMaster.class))).thenAnswer(inv -> {
+            PatientMaster m = inv.getArgument(0);
+            m.setId(100L);
+            return m;
+        });
+        PatientRequest unmatchedReq = new PatientRequest(
+            "Trần Văn Mới", LocalDate.of(1995, 1, 1), Gender.MALE,
+            "0909999999", null, null, null, null, null, null, null);
+        CreatePatientResponse unmatchedRes = patientService.create(unmatchedReq, 1L, "RECEPTIONIST");
+        assertThat(unmatchedRes.patient().linkMasterId()).isEqualTo(100L);
     }
 
     @Test

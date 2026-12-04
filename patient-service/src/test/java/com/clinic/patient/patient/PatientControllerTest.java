@@ -43,6 +43,9 @@ class PatientControllerTest {
     @Mock
     private MergeService mergeService;
 
+    @Mock
+    private PatientCsvImportService csvImportService;
+
     @InjectMocks
     private PatientController patientController;
 
@@ -208,6 +211,7 @@ class PatientControllerTest {
             null,
             null,
             status,
+            null,
             null,
             LocalDateTime.now()
         );

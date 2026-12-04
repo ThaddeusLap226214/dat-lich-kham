@@ -68,9 +68,12 @@ public class MergeService {
 
         PatientStatus sourcePreviousStatus = sourcePatient.getStatus();
 
-        // 1. Cập nhật hồ sơ bị gộp: sang MERGED, trỏ merged_into_id
+        // 1. Cập nhật hồ sơ bị gộp: sang MERGED, trỏ merged_into_id và gắn link_master_id theo hồ sơ đích
         sourcePatient.setStatus(PatientStatus.MERGED);
         sourcePatient.setMergedIntoId(targetPatient.getId());
+        if (targetPatient.getLinkMasterId() != null) {
+            sourcePatient.setLinkMasterId(targetPatient.getLinkMasterId());
+        }
         patientRepository.save(sourcePatient);
 
         // 2. Cập nhật cặp hàng chờ
@@ -125,9 +128,10 @@ public class MergeService {
             .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "MERGE_HISTORY_NOT_FOUND",
                 "Không tìm thấy lịch sử gộp của hồ sơ này"));
 
-        // 1. Khôi phục trạng thái cũ của hồ sơ
+        // 1. Khôi phục trạng thái cũ của hồ sơ và gỡ link_master_id
         patient.setStatus(lastMerge.getSourcePreviousStatus());
         patient.setMergedIntoId(null);
+        patient.setLinkMasterId(null);
         patientRepository.save(patient);
 
         // 2. Cặp trong hàng chờ chuyển sang NOT_DUPLICATE (CS24)

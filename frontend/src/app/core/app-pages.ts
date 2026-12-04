@@ -79,6 +79,11 @@ export const APP_PAGES: AppPage[] = [
     tasks: [], api: { method: 'GET', path: '/patients' }, implemented: true
   },
   {
+    path: 'patient-masters', title: 'Hồ sơ gốc', icon: 'folder_shared', roles: ['RECEPTIONIST', 'DOCTOR'], part: 'P1',
+    summary: 'Mỗi bệnh nhân chỉ có một hồ sơ gốc; xem chi tiết để kiểm tra các hồ sơ trùng đã gộp hoặc đang chờ duyệt.',
+    tasks: [], api: { method: 'GET', path: '/patients/masters' }, implemented: true
+  },
+  {
     path: 'duplicate-queue', title: 'Hàng chờ duyệt hồ sơ trùng', icon: 'rule', roles: ['RECEPTIONIST'], part: 'P1',
     summary: 'Các cặp hồ sơ nghi là cùng một người; lễ tân so sánh rồi gộp hoặc xác nhận không trùng.',
     tasks: ['Danh sách + số lượng chờ (GET /api/v1/duplicate-candidates, /count)', 'So sánh hai hồ sơ cạnh nhau', 'Gộp (POST …/{id}/merge) hoặc không trùng (POST …/{id}/reject)', 'Tách hồ sơ đã gộp nhầm (POST /api/v1/patients/{id}/unmerge)'],

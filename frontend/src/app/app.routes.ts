@@ -22,11 +22,6 @@ const legacyMpiRoutes: Routes = [
       .then(m => m.PatientImportPageComponent)
   },
   {
-    path: 'patient-masters',
-    loadComponent: () => import('./features/patient-master/pages/patient-master-page.component')
-      .then(m => m.PatientMasterPageComponent)
-  },
-  {
     path: 'dashboard',
     loadComponent: () => import('./features/dashboard/pages/dashboard-page.component')
       .then(m => m.DashboardPageComponent)
@@ -72,6 +67,20 @@ export const routes: Routes = [
         data: { page: pageOf('patients') },
         loadComponent: () => import('./features/patient/pages/patients-page.component')
           .then(m => m.PatientsPageComponent)
+      },
+      {
+        path: 'patient-masters',
+        canActivate: [roleGuard],
+        data: { page: pageOf('patient-masters') },
+        loadComponent: () => import('./features/patient-master/pages/patient-master-page.component')
+          .then(m => m.PatientMasterPageComponent)
+      },
+      {
+        path: 'patient-masters/:id',
+        canActivate: [roleGuard],
+        data: { page: pageOf('patient-masters') },
+        loadComponent: () => import('./features/patient-master/pages/patient-master-detail-page/patient-master-detail-page.component')
+          .then(m => m.PatientMasterDetailPageComponent)
       },
       {
         path: 'register',

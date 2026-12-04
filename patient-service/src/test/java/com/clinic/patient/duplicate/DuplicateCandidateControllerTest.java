@@ -149,11 +149,11 @@ class DuplicateCandidateControllerTest {
     private static DuplicateCandidateResponse sampleCandidate(Long id, CandidateStatus status) {
         PatientResponse p1 = new PatientResponse(
             3L, null, "Lê Thị Hoa", LocalDate.of(1990, 5, 12), Gender.FEMALE,
-            "0905123456", null, null, null, null, null, null, null, PatientStatus.TEMPORARY, null, LocalDateTime.now()
+            "0905123456", null, null, null, null, null, null, null, PatientStatus.TEMPORARY, null, null, LocalDateTime.now()
         );
         PatientResponse p2 = new PatientResponse(
             1L, 5L, "Lê Thị Hoa", LocalDate.of(1990, 5, 12), Gender.FEMALE,
-            "0905123456", "hoa@gmail.com", "Đà Nẵng", IdType.CCCD, "048190001234", null, null, null, PatientStatus.ACTIVE, null, LocalDateTime.now()
+            "0905123456", "hoa@gmail.com", "Đà Nẵng", IdType.CCCD, "048190001234", null, null, null, PatientStatus.ACTIVE, null, null, LocalDateTime.now()
         );
         return new DuplicateCandidateResponse(
             id,

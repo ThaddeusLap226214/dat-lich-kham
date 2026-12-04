@@ -30,6 +30,7 @@ export interface Patient {
   guardianRelation: string | null;
   status: PatientStatus;
   mergedIntoId: number | null;
+  linkMasterId?: number | null;
   createdAt: string;
 }
 
@@ -84,4 +85,56 @@ export interface SpringPage<T> {
   size: number;
   totalElements: number;
   totalPages: number;
+}
+
+export interface CsvImportRowResult {
+  rowNumber: number;
+  fullName: string | null;
+  idNumber: string | null;
+  phone: string | null;
+  outcome: 'CREATED_ACTIVE' | 'CREATED_TEMPORARY' | 'REUSED_EXISTING' | 'ERROR';
+  duplicateQueued: boolean;
+  patientId: number | null;
+  message: string;
+}
+
+export interface CsvImportResultResponse {
+  totalRows: number;
+  createdActiveCount: number;
+  createdTemporaryCount: number;
+  reusedCount: number;
+  duplicateQueuedCount: number;
+  errorCount: number;
+  rows: CsvImportRowResult[];
+}
+
+export interface MasterPatientResponse {
+  id: number;
+  enterpriseId: string;
+  fullName: string;
+  dateOfBirth: string;
+  gender: Gender;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  idType: IdType | null;
+  idNumber: string | null;
+  status: PatientStatus;
+  createdAt: string;
+  linkedPatientCount: number;
+}
+
+export interface MasterHistoryItem {
+  action: string;
+  actionType: string;
+  date: string;
+  performedBy: string;
+  detail: string;
+  colorCode: string;
+}
+
+export interface MasterPatientDetailResponse {
+  master: MasterPatientResponse;
+  linkedPatients: Patient[];
+  history: MasterHistoryItem[];
 }
