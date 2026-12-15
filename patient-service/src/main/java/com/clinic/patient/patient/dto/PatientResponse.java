@@ -24,12 +24,13 @@ public record PatientResponse(
     String guardianRelation,
     PatientStatus status,
     Long mergedIntoId,
+    Long linkMasterId,
     LocalDateTime createdAt) {
 
     public static PatientResponse from(Patient p) {
         return new PatientResponse(p.getId(), p.getOwnerAccountId(), p.getFullName(), p.getDateOfBirth(),
             p.getGender(), p.getPhone(), p.getEmail(), p.getAddress(), p.getIdType(), p.getIdNumber(),
             p.getGuardianName(), p.getGuardianPhone(), p.getGuardianRelation(), p.getStatus(), p.getMergedIntoId(),
-            p.getCreatedAt());
+            p.getLinkMasterId(), p.getCreatedAt());
     }
 }

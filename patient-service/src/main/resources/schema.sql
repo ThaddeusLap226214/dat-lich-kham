@@ -1,4 +1,28 @@
 -- patient_db: chỉ Patient Service được đọc/ghi
+CREATE TABLE IF NOT EXISTS patient_masters (
+    id              BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    enterprise_id   VARCHAR(30)  NOT NULL,
+    full_name       VARCHAR(255) NOT NULL,
+    normalized_name VARCHAR(255) NOT NULL,
+    date_of_birth   DATE         NOT NULL,
+    gender          VARCHAR(10)  NOT NULL,
+    phone           VARCHAR(20),
+    email           VARCHAR(255),
+    address         VARCHAR(500),
+    id_type         VARCHAR(10),
+    id_number       VARCHAR(20),
+    status          VARCHAR(10)  NOT NULL DEFAULT 'ACTIVE',
+    created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    version         BIGINT       NOT NULL DEFAULT 0,
+    CONSTRAINT uk_patient_masters_enterprise UNIQUE (enterprise_id),
+    CONSTRAINT ck_patient_masters_gender CHECK (gender IN ('MALE', 'FEMALE', 'OTHER')),
+    CONSTRAINT ck_patient_masters_status CHECK (status IN ('ACTIVE', 'MERGED')),
+    CONSTRAINT ck_patient_masters_id_type CHECK (id_type IS NULL OR id_type IN ('CCCD', 'PASSPORT', 'BHYT')),
+    INDEX idx_patient_masters_match (normalized_name, date_of_birth),
+    INDEX idx_patient_masters_identity (id_type, id_number)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS patients (
     id                    BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
     owner_account_id      BIGINT,
@@ -17,14 +41,15 @@ CREATE TABLE IF NOT EXISTS patients (
     guardian_relation     VARCHAR(50),
     status                VARCHAR(10)  NOT NULL,
     merged_into_id        BIGINT,
+    link_master_id        BIGINT,
     created_at            DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at            DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     version               BIGINT       NOT NULL DEFAULT 0,
-    -- Cột tự tính: chỉ hồ sơ ACTIVE mới "chiếm" giấy tờ; hồ sơ TEMPORARY được phép mang giấy tờ trùng để chờ lễ tân duyệt
+    -- Cột tự tính tham khảo giấy tờ của hồ sơ ACTIVE (bỏ UNIQUE để cho phép import nhiều bản ghi liên kết cùng 1 hồ sơ gốc)
     active_identity       VARCHAR(40) GENERATED ALWAYS AS (
         IF(status = 'ACTIVE' AND id_number IS NOT NULL, CONCAT(id_type, ':', id_number), NULL)) STORED,
-    CONSTRAINT uk_patients_active_identity UNIQUE (active_identity),
     CONSTRAINT fk_patients_merged_into FOREIGN KEY (merged_into_id) REFERENCES patients (id),
+    CONSTRAINT fk_patients_link_master FOREIGN KEY (link_master_id) REFERENCES patient_masters (id),
     CONSTRAINT ck_patients_gender CHECK (gender IN ('MALE', 'FEMALE', 'OTHER')),
     CONSTRAINT ck_patients_status CHECK (status IN ('TEMPORARY', 'ACTIVE', 'MERGED')),
     CONSTRAINT ck_patients_id_type CHECK (id_type IS NULL OR id_type IN ('CCCD', 'PASSPORT', 'BHYT')),

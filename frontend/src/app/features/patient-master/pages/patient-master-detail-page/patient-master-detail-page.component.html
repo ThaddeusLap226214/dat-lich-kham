@@ -1,0 +1,274 @@
+<div class="content-container">
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb">
+        <a class="breadcrumb-link" (click)="goBack()">Hồ sơ gốc</a>
+        <span class="material-symbols-outlined breadcrumb-icon">chevron_right</span>
+        <span class="breadcrumb-current">Chi tiết Hồ sơ Gốc</span>
+      </div>
+      <h2 class="page-title">
+        Hồ sơ Gốc: <span class="title-highlight">{{ master()?.enterpriseId || 'Đang tải...' }}</span>
+      </h2>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn-secondary" (click)="goBack()">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Quay lại
+      </button>
+      @if (master()) {
+        <button type="button" class="btn-primary" (click)="openEditModal()">
+          <span class="material-symbols-outlined">edit</span>
+          Sửa thông tin
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-container">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">Đang tải thông tin hồ sơ gốc...</p>
+    </div>
+  } @else {
+    @if (master(); as m) {
+      <div class="bento-grid">
+        <div class="card card-full">
+          <div class="summary-layout">
+            <div class="avatar-circle">
+              <span class="avatar-text">{{ getInitials(m.fullName) }}</span>
+            </div>
+
+            <div class="core-info">
+              <div class="name-status-row">
+                <h3 class="patient-name">{{ m.fullName }}</h3>
+                <span class="status-badge status-active">
+                  <span class="material-symbols-outlined status-icon">check_circle</span>
+                  {{ statusLabel(m.status) }}
+                </span>
+              </div>
+
+              <div class="info-grid">
+                <div class="info-item">
+                  <div class="info-label">Ngày sinh (Tuổi)</div>
+                  <div class="info-value">
+                    <span class="material-symbols-outlined info-icon">calendar_today</span>
+                    {{ m.dateOfBirth | date:'dd/MM/yyyy' }} ({{ getAge(m.dateOfBirth) }} tuổi)
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">Giới tính</div>
+                  <div class="info-value">
+                    <span class="material-symbols-outlined info-icon">person</span>
+                    {{ genderLabel(m.gender) }}
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">Giấy tờ tùy thân</div>
+                  <div class="info-value">
+                    <span class="material-symbols-outlined info-icon">badge</span>
+                    {{ m.idNumber ? (m.idType + ': ' + m.idNumber) : 'Chưa có' }}
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">Số điện thoại</div>
+                  <div class="info-value">
+                    <span class="material-symbols-outlined info-icon">call</span>
+                    {{ m.phone || 'Chưa có' }}
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">Email</div>
+                  <div class="info-value">
+                    <span class="material-symbols-outlined info-icon">mail</span>
+                    {{ m.email || 'Chưa có' }}
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">Địa chỉ</div>
+                  <div class="info-value">
+                    <span class="material-symbols-outlined info-icon">location_on</span>
+                    {{ m.address || 'Chưa có thông tin' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CỘT TRÁI: DANH SÁCH HỒ SƠ BỆNH NHÂN ĐÃ LINK -->
+        <div class="column-left">
+          <div class="card">
+            <div class="card-header card-header-with-count">
+              <h3 class="card-title">
+                <span class="material-symbols-outlined card-icon">link</span>
+                Danh sách hồ sơ bệnh nhân đã link
+              </h3>
+              <span class="record-count">{{ linkedPatients().length }} Hồ sơ</span>
+            </div>
+
+            <div class="records-grid">
+              @if (linkedPatients().length === 0) {
+                <div class="empty-state">
+                  <span class="material-symbols-outlined empty-icon">database</span>
+                  <p class="empty-text">Chưa có hồ sơ bệnh nhân nào link đến hồ sơ gốc này</p>
+                </div>
+              } @else {
+                @for (record of linkedPatients(); track record.id) {
+                  <div class="record-card" [class.record-card-primary]="record.status === 'ACTIVE'" [class.record-card-tertiary]="record.status !== 'ACTIVE'">
+                    <div class="record-header">
+                      <div class="record-system">
+                        <span class="system-badge">#{{ record.id }}</span>
+                        <span class="record-status" [class.badge-active]="record.status === 'ACTIVE'" [class.badge-temp]="record.status !== 'ACTIVE'">
+                          {{ statusLabel(record.status) }}
+                        </span>
+                      </div>
+                      <div class="record-header-right">
+                        <div class="record-date">
+                          <span class="material-symbols-outlined date-icon">calendar_month</span>
+                          {{ record.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                        </div>
+                        <button type="button" class="btn-unlink" (click)="unlinkPatient(record.id)" title="Gỡ liên kết">
+                          <span class="material-symbols-outlined">link_off</span>
+                          Gỡ link
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="record-info">
+                      <strong>{{ record.fullName }}</strong> • {{ record.dateOfBirth | date:'dd/MM/yyyy' }} • {{ genderLabel(record.gender) }}
+                      @if (record.phone) {
+                        <span> • {{ record.phone }}</span>
+                      }
+                    </div>
+
+                    <div class="record-tags">
+                      <span class="tag">{{ record.idNumber ? (record.idType + ': ' + record.idNumber) : 'Chưa có giấy tờ' }}</span>
+                      @if (record.address) {
+                        <span class="tag tag-muted">{{ record.address }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- CỘT PHẢI: NHẬT KÝ BIẾN ĐỘNG (AI ĐÃ LÀM GÌ) -->
+        <div class="column-right">
+          <div class="card card-history">
+            <div class="card-header card-header-with-count">
+              <h3 class="card-title">
+                <span class="material-symbols-outlined card-icon">history</span>
+                Nhật ký biến động (Ai đã làm gì)
+              </h3>
+              <span class="history-count-badge">{{ history().length }} sự kiện</span>
+            </div>
+
+            <div class="timeline-container">
+              @if (history().length === 0) {
+                <div class="timeline-empty">
+                  <span class="material-symbols-outlined empty-icon">event_busy</span>
+                  <p>Chưa có biến động nào được ghi nhận</p>
+                </div>
+              } @else {
+                <div class="timeline">
+                  @for (item of history(); track item.date + item.action + item.detail) {
+                    <div class="timeline-item">
+                      <div class="timeline-dot"
+                        [class.dot-brand-primary]="item.colorCode === 'brand-primary'"
+                        [class.dot-warning]="item.colorCode === 'warning-high'"
+                        [class.dot-success]="item.colorCode === 'success-optimal'"
+                        [class.dot-error]="item.colorCode === 'error-optimal'">
+                      </div>
+                      <div class="timeline-content">
+                        <div class="timeline-header">
+                          <div class="timeline-action">{{ item.action }}</div>
+                          <div class="timeline-date">{{ item.date | date:'dd/MM/yyyy HH:mm' }}</div>
+                        </div>
+                        <div class="timeline-by">
+                          Bởi: <span class="timeline-user">{{ item.performedBy }}</span>
+                        </div>
+                        <div class="timeline-detail">
+                          {{ item.detail }}
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>
+
+@if (isEditOpen()) {
+  <div class="modal-backdrop" (click)="closeEditModal()">
+    <div class="modal-dialog" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Cập nhật Hồ sơ gốc</h3>
+          <p class="modal-subtitle">{{ master()?.enterpriseId }}</p>
+        </div>
+        <button type="button" class="btn-close" (click)="closeEditModal()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-grid">
+          <div>
+            <label class="form-label">Họ và tên *</label>
+            <input type="text" [(ngModel)]="editForm.fullName" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Ngày sinh *</label>
+            <input type="date" [(ngModel)]="editForm.dateOfBirth" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Giới tính *</label>
+            <select [(ngModel)]="editForm.gender" class="form-input">
+              <option value="MALE">Nam</option>
+              <option value="FEMALE">Nữ</option>
+              <option value="OTHER">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Số điện thoại</label>
+            <input type="text" [(ngModel)]="editForm.phone" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Loại giấy tờ</label>
+            <select [(ngModel)]="editForm.idType" class="form-input">
+              <option value="CCCD">CCCD</option>
+              <option value="PASSPORT">PASSPORT</option>
+              <option value="BHYT">BHYT</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Số giấy tờ</label>
+            <input type="text" [(ngModel)]="editForm.idNumber" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Email</label>
+            <input type="email" [(ngModel)]="editForm.email" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Địa chỉ</label>
+            <input type="text" [(ngModel)]="editForm.address" class="form-input" />
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="closeEditModal()" [disabled]="isSaving()">Hủy</button>
+        <button type="button" class="btn-primary" (click)="submitEdit()" [disabled]="isSaving()">
+          {{ isSaving() ? 'Đang lưu...' : 'Lưu thay đổi' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

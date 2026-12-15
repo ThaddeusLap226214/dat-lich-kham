@@ -2,11 +2,17 @@
   <app-patient-list
     #patientList
     (addPatient)="openAddModal()"
-    (editPatient)="openEditModal($event)">
+    (editPatient)="openEditModal($event)"
+    (importCsv)="openImportModal()">
   </app-patient-list>
 
   <app-patient-form
     #patientForm
     (saved)="onPatientSaved()">
   </app-patient-form>
+
+  <app-patient-csv-import-modal
+    #csvImportModal
+    (imported)="onPatientSaved()">
+  </app-patient-csv-import-modal>
 </div>

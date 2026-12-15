@@ -1,6 +1,172 @@
-<div class="patient-master-page">
-  <app-patient-master-list
-    (viewDetail)="onViewDetail($event)"
-    (editMaster)="onEditMaster($event)">
-  </app-patient-master-list>
+<div class="master-page">
+  <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+    <div>
+      <h2 class="page-title">Hồ sơ gốc bệnh nhân (patient_masters)</h2>
+      <p class="page-subtitle">
+        Bảng hồ sơ gốc riêng biệt. Khi nạp/import hồ sơ bệnh nhân trùng với hồ sơ gốc sẽ tự động liên kết (`linkMaster`), nếu không trùng thì `linkMaster = null`.
+      </p>
+    </div>
+    <button type="button" class="btn-primary" (click)="openCreateModal()">
+      + Thêm hồ sơ gốc
+    </button>
+  </div>
+
+  <div class="filter-bar">
+    <div class="search-box">
+      <span class="material-symbols-outlined">search</span>
+      <input
+        type="text"
+        [(ngModel)]="keyword"
+        (keyup.enter)="onSearch()"
+        placeholder="Tìm theo mã MPI, họ tên, số giấy tờ, SĐT..."
+        class="search-input" />
+    </div>
+
+    <select [(ngModel)]="selectedStatus" (change)="onSearch()" class="filter-select">
+      <option value="ALL">Tất cả trạng thái</option>
+      <option value="ACTIVE">Đang hoạt động</option>
+      <option value="MERGED">Đã gộp</option>
+    </select>
+
+    <button type="button" class="btn-primary" (click)="onSearch()">Tìm kiếm</button>
+    <button type="button" class="btn-secondary" (click)="onReset()">Làm mới</button>
+  </div>
+
+  <div class="table-card">
+    @if (isLoading()) {
+      <div class="state-box">Đang tải danh sách hồ sơ gốc...</div>
+    } @else if (masters().length === 0) {
+      <div class="state-box">Chưa có hồ sơ gốc nào trong bảng `patient_masters`. Bấm "+ Thêm hồ sơ gốc" để tạo mới.</div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Mã MPI</th>
+              <th>Họ và tên</th>
+              <th>Ngày sinh</th>
+              <th>Giấy tờ</th>
+              <th>Điện thoại</th>
+              <th>Trạng thái</th>
+              <th>Hồ sơ trùng đã link</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of masters(); track m.id) {
+              <tr class="clickable-row" (click)="openDetail(m)">
+                <td><span class="id-chip">{{ m.enterpriseId }}</span></td>
+                <td>
+                  <div class="patient-name">{{ m.fullName }}</div>
+                  <div class="patient-sub">{{ genderLabel(m.gender) }}</div>
+                </td>
+                <td>{{ m.dateOfBirth | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  @if (m.idNumber) {
+                    <span class="id-chip">{{ m.idType }}: {{ m.idNumber }}</span>
+                  } @else {
+                    <span class="muted">Chưa có</span>
+                  }
+                </td>
+                <td>{{ m.phone || '—' }}</td>
+                <td>
+                  <span class="status-badge" [class.status-active]="m.status === 'ACTIVE'" [class.status-temp]="m.status !== 'ACTIVE'">
+                    {{ statusLabel(m.status) }}
+                  </span>
+                </td>
+                <td>
+                  @if (m.linkedPatientCount > 0) {
+                    <span class="dup-badge dup-merged">{{ m.linkedPatientCount }} hồ sơ liên kết</span>
+                  } @else {
+                    <span class="muted">0 hồ sơ</span>
+                  }
+                </td>
+                <td class="action-cell">
+                  <button type="button" class="btn-detail" (click)="$event.stopPropagation(); openDetail(m)">
+                    <span class="material-symbols-outlined">visibility</span>
+                    Chi tiết
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (pageMeta(); as meta) {
+        <app-pagination
+          [pageMeta]="meta"
+          (pageChange)="onPageChange($event)">
+        </app-pagination>
+      }
+    }
+  </div>
 </div>
+
+@if (isCreateOpen()) {
+  <div class="modal-backdrop" (click)="closeCreateModal()">
+    <div class="modal-dialog" style="max-width:560px;" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Thêm Hồ sơ gốc mới</h3>
+          <p class="modal-subtitle">Tạo bản ghi trong bảng `patient_masters`</p>
+        </div>
+        <button type="button" class="btn-close" (click)="closeCreateModal()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="info-grid">
+          <div>
+            <label class="info-label">Họ và tên *</label>
+            <input type="text" [(ngModel)]="newMaster.fullName" class="filter-select" style="width:100%;" placeholder="Nguyễn Văn An" />
+          </div>
+          <div>
+            <label class="info-label">Ngày sinh *</label>
+            <input type="date" [(ngModel)]="newMaster.dateOfBirth" class="filter-select" style="width:100%;" />
+          </div>
+          <div>
+            <label class="info-label">Giới tính *</label>
+            <select [(ngModel)]="newMaster.gender" class="filter-select" style="width:100%;">
+              <option value="MALE">Nam</option>
+              <option value="FEMALE">Nữ</option>
+              <option value="OTHER">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label class="info-label">Số điện thoại</label>
+            <input type="text" [(ngModel)]="newMaster.phone" class="filter-select" style="width:100%;" placeholder="0901111111" />
+          </div>
+          <div>
+            <label class="info-label">Loại giấy tờ</label>
+            <select [(ngModel)]="newMaster.idType" class="filter-select" style="width:100%;">
+              <option value="CCCD">CCCD</option>
+              <option value="PASSPORT">PASSPORT</option>
+              <option value="BHYT">BHYT</option>
+            </select>
+          </div>
+          <div>
+            <label class="info-label">Số giấy tờ</label>
+            <input type="text" [(ngModel)]="newMaster.idNumber" class="filter-select" style="width:100%;" placeholder="079085001234" />
+          </div>
+          <div>
+            <label class="info-label">Email</label>
+            <input type="email" [(ngModel)]="newMaster.email" class="filter-select" style="width:100%;" />
+          </div>
+          <div>
+            <label class="info-label">Địa chỉ</label>
+            <input type="text" [(ngModel)]="newMaster.address" class="filter-select" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="gap:0.75rem;">
+        <button type="button" class="btn-secondary" (click)="closeCreateModal()" [disabled]="isCreating()">Hủy</button>
+        <button type="button" class="btn-primary" (click)="submitCreateMaster()" [disabled]="isCreating()">
+          {{ isCreating() ? 'Đang lưu...' : 'Lưu hồ sơ gốc' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

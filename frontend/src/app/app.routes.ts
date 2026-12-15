@@ -22,11 +22,6 @@ const legacyMpiRoutes: Routes = [
       .then(m => m.PatientImportPageComponent)
   },
   {
-    path: 'patient-masters',
-    loadComponent: () => import('./features/patient-master/pages/patient-master-page.component')
-      .then(m => m.PatientMasterPageComponent)
-  },
-  {
     path: 'dashboard',
     loadComponent: () => import('./features/dashboard/pages/dashboard-page.component')
       .then(m => m.DashboardPageComponent)
@@ -53,11 +48,39 @@ export const routes: Routes = [
         loadComponent: () => import('./features/home/home-page.component').then(m => m.HomePageComponent)
       },
       {
+        path: 'my-patients',
+        canActivate: [roleGuard],
+        data: { page: pageOf('my-patients') },
+        loadComponent: () => import('./features/patient/pages/my-patients-page.component')
+          .then(m => m.MyPatientsPageComponent)
+      },
+      {
+        path: 'duplicate-queue',
+        canActivate: [roleGuard],
+        data: { page: pageOf('duplicate-queue') },
+        loadComponent: () => import('./features/duplicate-queue/pages/duplicate-queue-page.component')
+          .then(m => m.DuplicateQueuePageComponent)
+      },
+      {
         path: 'patients',
         canActivate: [roleGuard],
         data: { page: pageOf('patients') },
         loadComponent: () => import('./features/patient/pages/patients-page.component')
           .then(m => m.PatientsPageComponent)
+      },
+      {
+        path: 'patient-masters',
+        canActivate: [roleGuard],
+        data: { page: pageOf('patient-masters') },
+        loadComponent: () => import('./features/patient-master/pages/patient-master-page.component')
+          .then(m => m.PatientMasterPageComponent)
+      },
+      {
+        path: 'patient-masters/:id',
+        canActivate: [roleGuard],
+        data: { page: pageOf('patient-masters') },
+        loadComponent: () => import('./features/patient-master/pages/patient-master-detail-page/patient-master-detail-page.component')
+          .then(m => m.PatientMasterDetailPageComponent)
       },
       {
         path: 'register',

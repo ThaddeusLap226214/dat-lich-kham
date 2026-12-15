@@ -1,3 +1,24 @@
+-- Hồ sơ gốc mẫu trong bảng patient_masters (dùng để đối chiếu và tự động gắn link_master_id khi tạo/import bệnh nhân)
+INSERT IGNORE INTO patient_masters (id, enterprise_id, full_name, normalized_name, date_of_birth, gender,
+                                     phone, email, address, id_type, id_number, status)
+VALUES
+    (1, 'MPI-00000001', 'Lê Thị Hoa', 'le thi hoa', '1990-05-12', 'FEMALE', '0905123456', 'hoa.le@example.com',
+     '12 Nguyễn Văn Linh, Đà Nẵng', 'CCCD', '048190001234', 'ACTIVE'),
+    (2, 'MPI-00000002', 'Trần Văn Nam', 'tran van nam', '1985-11-02', 'MALE', '0912345678', 'nam.tran@example.com',
+     '45 Lê Duẩn, Đà Nẵng', 'CCCD', '048085004567', 'ACTIVE'),
+    (3, 'MPI-00000003', 'Phạm Thị Lan', 'pham thi lan', '1972-01-25', 'FEMALE', '0978123456', 'lan.pham@example.com',
+     '8 Hùng Vương, Đà Nẵng', 'BHYT', 'DN4480123456789', 'ACTIVE'),
+    (4, 'MPI-00000004', 'Nguyễn Văn Hùng', 'nguyen van hung', '1958-09-09', 'MALE', '0935111222', NULL,
+     '102 Trần Phú, Đà Nẵng', 'CCCD', '048058007890', 'ACTIVE'),
+    (5, 'MPI-00000005', 'Lê Văn Tâm', 'le van tam', '1990-02-02', 'MALE', '0905777888', 'tam.le@example.com',
+     '20 Bạch Đằng, Đà Nẵng', 'CCCD', '048090002222', 'ACTIVE'),
+    (6, 'MPI-00000006', 'Nguyễn Văn An', 'nguyen van an', '1985-03-12', 'MALE', '0901111111', NULL,
+     '12 Lê Lợi, Quận 1, TP.HCM', 'CCCD', '079085001234', 'ACTIVE'),
+    (7, 'MPI-00000007', 'Trần Thị Bích', 'tran thi bich', '1992-07-24', 'FEMALE', '0901111112', NULL,
+     '45 Nguyễn Trãi, Quận 5, TP.HCM', 'CCCD', '079192002345', 'ACTIVE'),
+    (8, 'MPI-00000008', 'Lê Văn Cường', 'le van cuong', '1998-11-05', 'MALE', '0912345678', NULL,
+     '120 Cầu Giấy, Hà Nội', NULL, NULL, 'ACTIVE');
+
 -- owner_account_id / created_by_account_id là mã tài khoản bên Auth Service
 -- (2 = letan, 5 = benhnhan, 10 = nam.tran, 11 = lan.pham)
 INSERT IGNORE INTO patients (id, owner_account_id, created_by_account_id, full_name, normalized_name, date_of_birth,
