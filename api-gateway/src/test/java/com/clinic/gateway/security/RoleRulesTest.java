@@ -50,6 +50,17 @@ class RoleRulesTest {
     }
 
     @Test
+    void benhNhan_bacSiChiXem() {
+        assertThat(ok(HttpMethod.POST, "/api/v1/patients", "DOCTOR")).isFalse();
+        assertThat(ok(HttpMethod.PUT, "/api/v1/patients/5", "DOCTOR")).isFalse();
+        assertThat(ok(HttpMethod.POST, "/api/v1/patients", "RECEPTIONIST")).isTrue();
+        assertThat(ok(HttpMethod.PUT, "/api/v1/patients/5", "RECEPTIONIST")).isTrue();
+        assertThat(ok(HttpMethod.PUT, "/api/v1/patients/5", "PATIENT")).isTrue();
+        assertThat(ok(HttpMethod.GET, "/api/v1/patients", "DOCTOR")).isTrue();
+        assertThat(ok(HttpMethod.POST, "/api/v1/patients", "ADMIN")).isFalse();
+    }
+
+    @Test
     void lichHen() {
         assertThat(ok(HttpMethod.POST, "/api/v1/appointments/hold", "DOCTOR")).isFalse();
         assertThat(ok(HttpMethod.POST, "/api/v1/appointments/hold", "PATIENT")).isTrue();

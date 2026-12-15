@@ -4,6 +4,7 @@
     <p class="page-subtitle">Quản lý và theo dõi hồ sơ bệnh nhân toàn phòng khám</p>
   </div>
   <div class="page-header-actions" style="display: flex; gap: 0.75rem; align-items: center;">
+    @if (canWrite) {
     <button class="btn-export" type="button" (click)="importCsv.emit()">
       <span class="material-symbols-outlined">upload_file</span>
       Import CSV
@@ -12,6 +13,7 @@
       <span class="material-symbols-outlined">person_add</span>
       Thêm bệnh nhân mới
     </button>
+    }
   </div>
 </div>
 
@@ -178,17 +180,19 @@
           </td>
           <td class="text-right">
             <div class="action-buttons">
-              @if (patient.status === TEMPORARY) {
+              @if (canWrite && patient.status === TEMPORARY) {
               <button class="btn-action btn-add-id" (click)="openAddIdentityModal(patient)"
                 title="Bổ sung giấy tờ tùy thân">
                 <span class="material-symbols-outlined">badge</span>
               </button>
               }
+              @if (canWrite) {
               <button class="btn-action btn-edit" (click)="onEditPatient(patient)"
                 [disabled]="patient.status === MERGED"
                 [title]="patient.status === MERGED ? 'Hồ sơ đã gộp, sửa trên hồ sơ chính' : 'Sửa'">
                 <span class="material-symbols-outlined">edit</span>
               </button>
+              }
             </div>
           </td>
         </tr>

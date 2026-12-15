@@ -6,9 +6,11 @@
         Bảng hồ sơ gốc riêng biệt. Khi nạp/import hồ sơ bệnh nhân trùng với hồ sơ gốc sẽ tự động liên kết (`linkMaster`), nếu không trùng thì `linkMaster = null`.
       </p>
     </div>
+    @if (canWrite) {
     <button type="button" class="btn-primary" (click)="openCreateModal()">
       + Thêm hồ sơ gốc
     </button>
+    }
   </div>
 
   <div class="filter-bar">

@@ -16,6 +16,7 @@ import { PaginationComponent } from '../../../shared/components/pagination/pagin
 import { PageMeta } from '../../../shared/models';
 import { Gender, GENDER_OPTIONS } from '../../../shared/enums';
 import { ApiErrorService } from '../../../shared/ui/api-error.service';
+import { IdentityService } from '../../../core/identity.service';
 
 @Component({
   selector: 'app-patient-master-page',
@@ -26,6 +27,7 @@ import { ApiErrorService } from '../../../shared/ui/api-error.service';
   styleUrls: ['./patient-master-page.component.css']
 })
 export class PatientMasterPageComponent implements OnInit {
+  protected readonly canWrite = inject(IdentityService).role() !== 'DOCTOR';
   private readonly patientService = inject(PatientService);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);

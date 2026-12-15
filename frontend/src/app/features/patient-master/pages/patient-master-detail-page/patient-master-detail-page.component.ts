@@ -16,6 +16,7 @@ import {
 import { Gender, GENDER_OPTIONS } from '../../../../shared/enums';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { ApiErrorService } from '../../../../shared/ui/api-error.service';
+import { IdentityService } from '../../../../core/identity.service';
 
 @Component({
   selector: 'app-patient-master-detail-page',
@@ -26,6 +27,7 @@ import { ApiErrorService } from '../../../../shared/ui/api-error.service';
   styleUrls: ['./patient-master-detail-page.component.css']
 })
 export class PatientMasterDetailPageComponent implements OnInit {
+  protected readonly canWrite = inject(IdentityService).role() !== 'DOCTOR';
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly patientService = inject(PatientService);

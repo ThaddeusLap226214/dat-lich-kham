@@ -47,6 +47,8 @@ public final class RoleRules {
         rule(READ, "/api/v1/patients/*/merge-history", RECEPTIONIST),
         rule(WRITE, "/api/v1/patients/*/identity", RECEPTIONIST),
         rule(WRITE, "/api/v1/patients/*/unmerge", RECEPTIONIST),
+        rule(WRITE, "/api/v1/patients", PATIENT_RECEPTIONIST),
+        rule(WRITE, "/api/v1/patients/*", PATIENT_RECEPTIONIST),
         rule(ANY, "/api/v1/duplicate-candidates/**", RECEPTIONIST),
 
         rule(WRITE, "/api/v1/appointments/hold", PATIENT_RECEPTIONIST),

@@ -13,6 +13,7 @@ import { PatientSearchParams, defaultSearchParams } from '../../models/patient-s
 import { ID_TYPE_OPTIONS, STATUS_OPTIONS } from '../../models/patient.constants';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { SearchService } from '../../../../shared/services/search.service';
+import { IdentityService } from '../../../../core/identity.service';
 import { formatPhoneNumber } from '../../../../shared/validators/phone.validator';
 
 @Component({
@@ -29,6 +30,7 @@ import { formatPhoneNumber } from '../../../../shared/validators/phone.validator
   styleUrls: ['./patient-list.component.css']
 })
 export class PatientListComponent implements OnInit {
+  protected readonly canWrite = inject(IdentityService).role() !== 'DOCTOR';
   @Output() addPatient = new EventEmitter<void>();
   @Output() editPatient = new EventEmitter<Patient>();
   @Output() importCsv = new EventEmitter<void>();

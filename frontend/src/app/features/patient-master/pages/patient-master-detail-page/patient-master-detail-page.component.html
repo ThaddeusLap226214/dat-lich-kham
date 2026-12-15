@@ -15,7 +15,7 @@
         <span class="material-symbols-outlined">arrow_back</span>
         Quay lại
       </button>
-      @if (master()) {
+      @if (master() && canWrite) {
         <button type="button" class="btn-primary" (click)="openEditModal()">
           <span class="material-symbols-outlined">edit</span>
           Sửa thông tin
@@ -127,10 +127,12 @@
                           <span class="material-symbols-outlined date-icon">calendar_month</span>
                           {{ record.createdAt | date:'dd/MM/yyyy HH:mm' }}
                         </div>
+                        @if (canWrite) {
                         <button type="button" class="btn-unlink" (click)="unlinkPatient(record.id)" title="Gỡ liên kết">
                           <span class="material-symbols-outlined">link_off</span>
                           Gỡ link
                         </button>
+                        }
                       </div>
                     </div>
 

@@ -197,9 +197,11 @@
                   <button class="btn-action btn-view" (click)="onViewDetail(master)" title="Xem chi tiết">
                     <span class="material-symbols-outlined">visibility</span>
                   </button>
+                  @if (canWrite) {
                   <button class="btn-action btn-edit" (click)="onEditMaster(master)" title="Sửa">
                     <span class="material-symbols-outlined">edit</span>
                   </button>
+                  }
                   <button class="btn-action btn-history" title="Lịch sử">
                     <span class="material-symbols-outlined">history</span>
                   </button>
