@@ -44,6 +44,9 @@ public class MergeHistory {
     @Column(name = "source_previous_status", nullable = false, length = 10)
     private PatientStatus sourcePreviousStatus;
 
+    @Column(name = "source_previous_link_master_id")
+    private Long sourcePreviousLinkMasterId;
+
     @Column(name = "duplicate_candidate_id")
     private Long duplicateCandidateId;
 

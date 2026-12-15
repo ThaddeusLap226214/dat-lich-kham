@@ -67,6 +67,7 @@ public class MergeService {
         }
 
         PatientStatus sourcePreviousStatus = sourcePatient.getStatus();
+        Long sourcePreviousLinkMasterId = sourcePatient.getLinkMasterId();
 
         // 1. Cập nhật hồ sơ bị gộp: sang MERGED, trỏ merged_into_id và gắn link_master_id theo hồ sơ đích
         sourcePatient.setStatus(PatientStatus.MERGED);
@@ -89,6 +90,7 @@ public class MergeService {
         history.setSourcePatientId(sourcePatient.getId());
         history.setTargetPatientId(targetPatient.getId());
         history.setSourcePreviousStatus(sourcePreviousStatus);
+        history.setSourcePreviousLinkMasterId(sourcePreviousLinkMasterId);
         history.setDuplicateCandidateId(candidate.getId());
         history.setRelatedMergeId(null);
         history.setEventId(UUID.randomUUID().toString());
@@ -128,10 +130,10 @@ public class MergeService {
             .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "MERGE_HISTORY_NOT_FOUND",
                 "Không tìm thấy lịch sử gộp của hồ sơ này"));
 
-        // 1. Khôi phục trạng thái cũ của hồ sơ và gỡ link_master_id
+        // 1. Khôi phục trạng thái và liên kết hồ sơ gốc như trước khi gộp
         patient.setStatus(lastMerge.getSourcePreviousStatus());
         patient.setMergedIntoId(null);
-        patient.setLinkMasterId(null);
+        patient.setLinkMasterId(lastMerge.getSourcePreviousLinkMasterId());
         patientRepository.save(patient);
 
         // 2. Cặp trong hàng chờ chuyển sang NOT_DUPLICATE (CS24)
@@ -151,6 +153,7 @@ public class MergeService {
         unmergeHistory.setSourcePatientId(patient.getId());
         unmergeHistory.setTargetPatientId(lastMerge.getTargetPatientId());
         unmergeHistory.setSourcePreviousStatus(lastMerge.getSourcePreviousStatus());
+        unmergeHistory.setSourcePreviousLinkMasterId(lastMerge.getSourcePreviousLinkMasterId());
         unmergeHistory.setDuplicateCandidateId(lastMerge.getDuplicateCandidateId());
         unmergeHistory.setRelatedMergeId(lastMerge.getId());
         unmergeHistory.setEventId(UUID.randomUUID().toString());

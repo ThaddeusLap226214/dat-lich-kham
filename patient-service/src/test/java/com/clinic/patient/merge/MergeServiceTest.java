@@ -123,6 +123,7 @@ class MergeServiceTest {
         source.setId(3L);
         source.setStatus(PatientStatus.MERGED);
         source.setMergedIntoId(1L);
+        source.setLinkMasterId(5L);
 
         MergeHistory lastMerge = new MergeHistory();
         lastMerge.setId(10L);
@@ -130,6 +131,7 @@ class MergeServiceTest {
         lastMerge.setSourcePatientId(3L);
         lastMerge.setTargetPatientId(1L);
         lastMerge.setSourcePreviousStatus(PatientStatus.TEMPORARY);
+        lastMerge.setSourcePreviousLinkMasterId(7L);
         lastMerge.setDuplicateCandidateId(1L);
         lastMerge.setEventId("event-123");
 
@@ -151,6 +153,7 @@ class MergeServiceTest {
 
         assertThat(source.getStatus()).isEqualTo(PatientStatus.TEMPORARY);
         assertThat(source.getMergedIntoId()).isNull();
+        assertThat(source.getLinkMasterId()).isEqualTo(7L);
         assertThat(candidate.getStatus()).isEqualTo(CandidateStatus.NOT_DUPLICATE);
         assertThat(response.action()).isEqualTo(MergeAction.UNMERGE);
 

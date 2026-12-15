@@ -139,6 +139,32 @@ class PatientServiceTest {
     }
 
     @Test
+    void importCsv_NapLaiHoSoDaCo_DungLaiKhongTaoThemHoSoActive() {
+        Patient existing = new Patient();
+        existing.setId(1L);
+        existing.setFullName("Lê Thị Hoa");
+        existing.setNormalizedName("le thi hoa");
+        existing.setDateOfBirth(LocalDate.of(1990, 5, 12));
+        existing.setStatus(PatientStatus.ACTIVE);
+        existing.setIdType(IdType.CCCD);
+        existing.setIdNumber("048190001234");
+        existing.setLinkMasterId(1L);
+
+        when(patientRepository.findByIdTypeAndIdNumberAndStatus(IdType.CCCD, "048190001234", PatientStatus.ACTIVE))
+            .thenReturn(Optional.of(existing));
+
+        PatientRequest request = new PatientRequest(
+            "Lê Thị Hoa", LocalDate.of(1990, 5, 12), Gender.FEMALE, "0905123456", null, null,
+            IdType.CCCD, "048190001234", null, null, null);
+
+        CreatePatientResponse response = patientService.importFromCsvRow(request, 2L, "RECEPTIONIST");
+
+        assertThat(response.outcome()).isEqualTo(CreatePatientResponse.Outcome.REUSED_EXISTING);
+        assertThat(response.patient().id()).isEqualTo(1L);
+        verify(patientRepository, never()).save(any());
+    }
+
+    @Test
     void tinhHuong2_TaoHoSoTamVaGhiHangChoKhiGiayToKhacTen() {
         Patient existing = new Patient();
         existing.setId(1L);

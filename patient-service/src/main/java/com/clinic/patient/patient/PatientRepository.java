@@ -28,8 +28,6 @@ public interface PatientRepository extends JpaRepository<Patient, Long>, JpaSpec
 
     List<Patient> findByLinkMasterIdOrderByCreatedAtDesc(Long linkMasterId);
 
-    Optional<Patient> findFirstByLinkMasterIdOrderByCreatedAtAsc(Long linkMasterId);
-
     @Query("SELECT p.linkMasterId, COUNT(p) FROM Patient p WHERE p.linkMasterId IN :masterIds GROUP BY p.linkMasterId")
     List<Object[]> countLinkedByMasterIds(@Param("masterIds") Collection<Long> masterIds);
 }

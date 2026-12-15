@@ -180,6 +180,7 @@ erDiagram
     patients ||--o{ duplicate_candidates : "là hồ sơ nghi trùng"
     patients ||--o{ merge_history : "bị gộp / được giữ"
     patients ||--o| patients : "merged_into_id"
+    patient_masters ||--o{ patients : "link_master_id"
     duplicate_candidates ||--o{ merge_history : "dẫn tới"
     patients { BIGINT id PK
         BIGINT owner_account_id "mã tài khoản bên Auth"
@@ -189,7 +190,14 @@ erDiagram
         VARCHAR id_type
         VARCHAR id_number
         VARCHAR status
-        BIGINT merged_into_id FK }
+        BIGINT merged_into_id FK
+        BIGINT link_master_id FK }
+    patient_masters { BIGINT id PK
+        VARCHAR enterprise_id UK "mã MPI-xxxxxxxx"
+        VARCHAR normalized_name
+        DATE date_of_birth
+        VARCHAR id_type
+        VARCHAR id_number }
     duplicate_candidates { BIGINT id PK
         BIGINT patient_id FK
         BIGINT candidate_patient_id FK
@@ -219,6 +227,7 @@ erDiagram
 | `guardian_name`, `guardian_phone`, `guardian_relation` | | | Người giám hộ (trẻ em, người cao tuổi được đặt hộ) |
 | `status` | VARCHAR(10) | ✔ | `TEMPORARY` (tạm) → `ACTIVE` (đang dùng) → `MERGED` (đã gộp) |
 | `merged_into_id` | BIGINT | | Khi `MERGED`: gộp vào hồ sơ nào (khóa ngoại tới chính bảng này) |
+| `link_master_id` | BIGINT | | Hồ sơ gốc (`patient_masters`) mà hồ sơ này thuộc về. `NULL` khi hồ sơ đang nằm trong hàng chờ duyệt trùng; gộp xong thì nhận hồ sơ gốc của hồ sơ được giữ |
 | `version` | BIGINT | ✔ | Khóa lạc quan (`@Version`): hai người cùng sửa, người lưu sau bị báo lỗi thay vì ghi đè |
 | `active_identity` | VARCHAR(40) | | **Cột tự tính, không ánh xạ trong Java** — xem mục 4.1 |
 
@@ -235,6 +244,16 @@ erDiagram
 
 Cặp (`patient_id`, `candidate_patient_id`) là duy nhất → không đưa một cặp vào hàng chờ hai lần.
 
+**`patient_masters`** (hồ sơ gốc — một người một dòng, gom các hồ sơ `patients` của cùng người)
+
+| Cột | Ý nghĩa |
+|---|---|
+| `enterprise_id` | Mã hồ sơ gốc dạng `MPI-xxxxxxxx`, duy nhất |
+| `full_name`, `normalized_name`, `date_of_birth`, `gender`, `phone`, `email`, `address`, `id_type`, `id_number` | Thông tin hành chính chuẩn của người đó |
+| `status` | `ACTIVE` hoặc `MERGED` |
+
+Hồ sơ gốc được tạo khi có hồ sơ `ACTIVE` mới chưa khớp hồ sơ gốc nào (khớp theo giấy tờ, hoặc tên + ngày sinh + SĐT). Bảng này **không thay** quy tắc ở mục 4.1: giấy tờ vẫn chỉ thuộc một hồ sơ `ACTIVE` trong `patients`; import CSV đi đúng luồng tạo hồ sơ thường.
+
 **`merge_history`** (lịch sử gộp / tách)
 
 | Cột | Ý nghĩa |
@@ -243,6 +262,7 @@ Cặp (`patient_id`, `candidate_patient_id`) là duy nhất → không đưa m�
 | `source_patient_id` | Hồ sơ bị gộp (B) |
 | `target_patient_id` | Hồ sơ được giữ lại (A) |
 | `source_previous_status` | Trạng thái của B **trước** khi gộp — để khi tách trả B về đúng trạng thái cũ |
+| `source_previous_link_master_id` | Hồ sơ gốc của B **trước** khi gộp — để khi tách trả B về đúng hồ sơ gốc cũ |
 | `duplicate_candidate_id` | Cặp trong hàng chờ đã dẫn tới lần gộp này |
 | `related_merge_id` | Với `UNMERGE`: trỏ về dòng `MERGE` mà lần tách này hoàn tác |
 | `event_id` | Mã sự kiện (UUID) đã phát qua RabbitMQ — duy nhất |

@@ -177,110 +177,11 @@ public class PatientService {
         );
     }
 
-    // Dành riêng cho Import CSV: chỉ đối chiếu với bảng patient_masters (không quét bảng patients),
-    // luôn tạo mới dòng trong patients và gắn linkMasterId về hồ sơ gốc tương ứng.
+    // Import CSV đi đúng luồng tạo hồ sơ thường: trùng giấy tờ thì dùng lại hồ sơ có sẵn hoặc đưa vào hàng chờ,
+    // nên một giấy tờ vẫn chỉ thuộc một hồ sơ ACTIVE và nạp lại cùng file không sinh thêm hồ sơ
     @Transactional
     public CreatePatientResponse importFromCsvRow(PatientRequest request, Long accountId, String role) {
-        validateGuardian(request.dateOfBirth(), request.guardianName(), request.guardianPhone());
-        validateIdentityNumber(request.idType(), request.idNumber());
-
-        String phone = PhoneNormalizer.normalize(request.phone());
-        String guardianPhone = PhoneNormalizer.normalize(request.guardianPhone());
-        String normalizedName = NameNormalizer.normalize(request.fullName());
-        String idNumber = request.idNumber() != null && !request.idNumber().isBlank()
-            ? request.idNumber().trim()
-            : null;
-        Long ownerAccountId = ROLE_PATIENT.equalsIgnoreCase(role) ? accountId : null;
-
-        if (request.idType() != null && idNumber != null) {
-            Optional<PatientMaster> masterOpt = patientMasterRepository
-                .findFirstByIdTypeAndIdNumberAndStatus(request.idType(), idNumber, PatientStatus.ACTIVE);
-
-            if (masterOpt.isPresent()) {
-                PatientMaster master = masterOpt.get();
-                boolean sameName = master.getNormalizedName().equals(normalizedName);
-                boolean sameDob = master.getDateOfBirth().equals(request.dateOfBirth());
-
-                if (sameName && sameDob) {
-                    Patient saved = patientRepository.save(buildPatient(
-                        request, normalizedName, phone, guardianPhone, idNumber,
-                        ownerAccountId, accountId, PatientStatus.ACTIVE, master.getId()));
-                    return new CreatePatientResponse(
-                        PatientResponse.from(saved),
-                        CreatePatientResponse.Outcome.CREATED_ACTIVE,
-                        false
-                    );
-                } else {
-                    // Nghi trùng giấy tờ với hồ sơ gốc -> đưa vào hàng chờ duyệt, chưa link cho đến khi bấm Gộp
-                    Patient saved = patientRepository.save(buildPatient(
-                        request, normalizedName, phone, guardianPhone, idNumber,
-                        ownerAccountId, accountId, PatientStatus.TEMPORARY, null));
-                    queueDuplicateAgainstMaster(saved, master.getId(), DuplicateReason.SAME_ID_DIFFERENT_INFO);
-                    return new CreatePatientResponse(
-                        PatientResponse.from(saved),
-                        CreatePatientResponse.Outcome.CREATED_TEMPORARY,
-                        true
-                    );
-                }
-            } else {
-                PatientMaster newMaster = createMasterEntity(request, normalizedName, phone, idNumber);
-                Patient saved = patientRepository.save(buildPatient(
-                    request, normalizedName, phone, guardianPhone, idNumber,
-                    ownerAccountId, accountId, PatientStatus.ACTIVE, newMaster.getId()));
-                return new CreatePatientResponse(
-                    PatientResponse.from(saved),
-                    CreatePatientResponse.Outcome.CREATED_ACTIVE,
-                    false
-                );
-            }
-        }
-
-        List<PatientMaster> sameNameDobMasters = patientMasterRepository
-            .findByNormalizedNameAndDateOfBirthAndStatus(normalizedName, request.dateOfBirth(), PatientStatus.ACTIVE);
-        PatientMaster matchedMaster = null;
-        for (PatientMaster m : sameNameDobMasters) {
-            if (phone != null && phone.equals(m.getPhone())) {
-                matchedMaster = m;
-                break;
-            }
-        }
-
-        if (matchedMaster != null) {
-            // Nghi trùng tên + ngày sinh + SĐT với hồ sơ gốc -> đưa vào hàng chờ duyệt, chưa link cho đến khi bấm Gộp
-            Patient saved = patientRepository.save(buildPatient(
-                request, normalizedName, phone, guardianPhone, null,
-                ownerAccountId, accountId, PatientStatus.TEMPORARY, null));
-            queueDuplicateAgainstMaster(saved, matchedMaster.getId(), DuplicateReason.SAME_NAME_DOB_PHONE);
-            return new CreatePatientResponse(
-                PatientResponse.from(saved),
-                CreatePatientResponse.Outcome.CREATED_TEMPORARY,
-                true
-            );
-        }
-
-        PatientMaster newMaster = createMasterEntity(request, normalizedName, phone, null);
-        Patient saved = patientRepository.save(buildPatient(
-            request, normalizedName, phone, guardianPhone, null,
-            ownerAccountId, accountId, PatientStatus.TEMPORARY, newMaster.getId()));
-        return new CreatePatientResponse(
-            PatientResponse.from(saved),
-            CreatePatientResponse.Outcome.CREATED_TEMPORARY,
-            false
-        );
-    }
-
-    private void queueDuplicateAgainstMaster(Patient saved, Long masterId, DuplicateReason reason) {
-        patientRepository.findFirstByLinkMasterIdOrderByCreatedAtAsc(masterId)
-            .filter(rep -> !rep.getId().equals(saved.getId()))
-            .ifPresent(rep -> {
-                DuplicateCandidate candidate = new DuplicateCandidate();
-                candidate.setPatient(saved);
-                candidate.setCandidatePatient(rep);
-                candidate.setReason(reason);
-                candidate.setScore(matchScorer.score(saved, rep));
-                candidate.setStatus(CandidateStatus.PENDING);
-                duplicateCandidateRepository.save(candidate);
-            });
+        return create(request, accountId, role);
     }
 
     @Transactional(readOnly = true)

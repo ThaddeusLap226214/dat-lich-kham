@@ -241,6 +241,11 @@ Cột "Quyền": ai được gọi. `Khách` = không cần đăng nhập. Servi
 | `POST /api/v1/patients/{id}/identity` | RECEPTIONIST **(GW)** | `AddIdentityRequest` {idType, idNumber} | `PatientResponse` — tình huống 4: thành ACTIVE; tình huống 5: vẫn TEMPORARY và có cặp mới trong hàng chờ | 409 `NOT_TEMPORARY` |
 | `POST /api/v1/patients/{id}/unmerge` | RECEPTIONIST **(GW)** | `ReviewNoteRequest` {note} | `MergeHistoryResponse`; cặp tương ứng trong hàng chờ chuyển `NOT_DUPLICATE`, `review_note` = ghi chú lần tách (CS24) | 409 `NOT_MERGED` |
 | `GET /api/v1/patients/{id}/merge-history` | RECEPTIONIST **(GW)** | — | `MergeHistoryResponse[]` | |
+| `POST /api/v1/patients/import-csv` | RECEPTIONIST **(GW)** | `multipart/form-data`, trường `file` (CSV, cột bắt buộc `fullName`, `dateOfBirth`, `gender`) | `CsvImportResultResponse` {tổng số dòng, số `CREATED_ACTIVE` / `CREATED_TEMPORARY` / `REUSED_EXISTING`, số dòng vào hàng chờ, số dòng lỗi, kết quả từng dòng}. Mỗi dòng đi đúng luồng `POST /api/v1/patients`; nạp lại cùng file thì các dòng có giấy tờ ra `REUSED_EXISTING` | 400 `EMPTY_FILE`, `INVALID_CSV`, `MISSING_HEADERS` |
+| `GET /api/v1/patients/masters?keyword=&status=&page=&size=` | RECEPTIONIST, DOCTOR **(GW)** | — | `PageResponse<MasterPatientResponse>` (kèm số hồ sơ liên kết) | |
+| `GET /api/v1/patients/masters/{id}` | RECEPTIONIST, DOCTOR **(GW)** | — | `MasterPatientDetailResponse` {hồ sơ gốc, các hồ sơ liên kết, lịch sử} | 404 |
+| `POST /api/v1/patients/masters` · `PUT /api/v1/patients/masters/{id}` | RECEPTIONIST **(GW)** | `PatientRequest` | `MasterPatientResponse` | 400 `INVALID_ID_NUMBER`, 404 |
+| `POST /api/v1/patients/{id}/unlink-master` | RECEPTIONIST **(GW)** | — | `PatientResponse` (`linkMasterId` = null) | 404 |
 | `GET /api/v1/duplicate-candidates?status=PENDING&page=&size=` | RECEPTIONIST **(GW)** | — | `PageResponse<DuplicateCandidateResponse>` (kèm đủ 2 hồ sơ để so sánh) | |
 | `GET /api/v1/duplicate-candidates/count?status=PENDING` | RECEPTIONIST **(GW)** | — | `{"count": 3}` | |
 | `POST /api/v1/duplicate-candidates/{id}/merge` | RECEPTIONIST **(GW)** | `MergeRequest` {keepPatientId, note} — `keepPatientId` là hồ sơ giữ lại | `MergeHistoryResponse` + phát sự kiện `PATIENT_MERGED` | 409 `CANDIDATE_ALREADY_REVIEWED`, 400 `KEEP_PATIENT_NOT_IN_PAIR` |

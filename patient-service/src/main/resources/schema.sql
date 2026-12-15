@@ -45,9 +45,10 @@ CREATE TABLE IF NOT EXISTS patients (
     created_at            DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at            DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     version               BIGINT       NOT NULL DEFAULT 0,
-    -- Cột tự tính tham khảo giấy tờ của hồ sơ ACTIVE (bỏ UNIQUE để cho phép import nhiều bản ghi liên kết cùng 1 hồ sơ gốc)
+    -- Cột tự tính: chỉ hồ sơ ACTIVE mới "chiếm" giấy tờ; hồ sơ TEMPORARY được phép mang giấy tờ trùng để chờ lễ tân duyệt
     active_identity       VARCHAR(40) GENERATED ALWAYS AS (
         IF(status = 'ACTIVE' AND id_number IS NOT NULL, CONCAT(id_type, ':', id_number), NULL)) STORED,
+    CONSTRAINT uk_patients_active_identity UNIQUE (active_identity),
     CONSTRAINT fk_patients_merged_into FOREIGN KEY (merged_into_id) REFERENCES patients (id),
     CONSTRAINT fk_patients_link_master FOREIGN KEY (link_master_id) REFERENCES patient_masters (id),
     CONSTRAINT ck_patients_gender CHECK (gender IN ('MALE', 'FEMALE', 'OTHER')),
@@ -85,6 +86,7 @@ CREATE TABLE IF NOT EXISTS merge_history (
     source_patient_id       BIGINT      NOT NULL,
     target_patient_id       BIGINT      NOT NULL,
     source_previous_status  VARCHAR(10) NOT NULL,
+    source_previous_link_master_id BIGINT,
     duplicate_candidate_id  BIGINT,
     related_merge_id        BIGINT,
     event_id                VARCHAR(36) NOT NULL,
