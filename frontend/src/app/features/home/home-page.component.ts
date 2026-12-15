@@ -27,10 +27,11 @@ const CHECKS: ServiceCheck[] = [
   imports: [RouterLink],
   template: `
     <section class="home">
-      <h1>Nền tảng đặt lịch khám đa khoa</h1>
+      <h1>NHA V2 — Nền tảng đặt lịch khám đa khoa</h1>
       <p class="lead">
-        Bản khung của hệ thống microservices: Gateway, 5 service, database, RabbitMQ và web đã chạy và nối với nhau.
-        Mỗi trang và mỗi API đã có chỗ; phần xử lý bên trong do nhóm viết tiếp theo <code>docs/04-viec-cua-tung-nguoi.md</code>.
+        Đặt lịch khám trực tuyến cho phòng khám đa khoa: xem bác sĩ và giờ trống, giữ chỗ, xác nhận, nhận email nhắc lịch.
+        Hệ thống gồm API Gateway và 5 dịch vụ (tài khoản, bác sĩ – ca làm việc, hồ sơ bệnh nhân, lịch hẹn, thông báo),
+        mỗi dịch vụ một cơ sở dữ liệu riêng, trao đổi sự kiện qua RabbitMQ.
       </p>
 
       <div class="section-head">
@@ -53,9 +54,9 @@ const CHECKS: ServiceCheck[] = [
         </tbody>
       </table>
       <p class="legend">
-        <span class="ok">200</span> đã làm xong ·
+        <span class="ok">200</span> hoạt động bình thường ·
         <span class="ok">4xx</span> service chạy, tài khoản đang đăng nhập (hoặc khách) chưa đủ quyền gọi API thử ·
-        <span class="todo">501</span> service chạy, đường đi đúng, phần xử lý chưa viết ·
+        <span class="todo">501</span> service chạy, đường đi đúng, API này chưa hỗ trợ ·
         <span class="down">503 / lỗi</span> service chưa bật hoặc đang khởi động
       </p>
 
@@ -133,7 +134,7 @@ export class HomePageComponent implements OnInit {
     if (!r) return 'đang kiểm tra…';
     if (r.status >= 200 && r.status < 300) return r.status + ' — đã chạy';
     if (this.answeredButDenied(r)) return r.status + ' — đã chạy (cần đăng nhập / quyền)';
-    if (r.status === 501) return '501 — chưa làm';
+    if (r.status === 501) return '501 — chưa hỗ trợ';
     return (r.status || 'không kết nối') + ' — không phản hồi';
   }
 
