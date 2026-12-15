@@ -32,6 +32,14 @@ docker compose up -d --build
 
 Chờ `docker compose ps` báo đủ 12 container `healthy` (lần đầu khoảng 2,5 phút cộng thời gian tải image), rồi mở **http://localhost:4200**. Tài khoản mẫu: `admin`, `letan`, `bs.an`, `bs.binh`, `benhnhan` (đủ 11 tài khoản ở `docs/02-co-so-du-lieu.md` mục 5) — mật khẩu `123456`. Hướng dẫn đầy đủ: [docs/00-bat-dau-tu-day.md](docs/00-bat-dau-tu-day.md).
 
+Trên Windows có thể bấm đúp thay cho gõ lệnh:
+
+| File | Dùng khi |
+|---|---|
+| `THIET-LAP-LAN-DAU.cmd` | Lần đầu trên máy mới, hoặc sau khi pull code mới: kiểm máy, build **lần lượt** từng service (đỡ tốn RAM), bật hệ thống, mở web |
+| `BAT-DEMO.cmd` | Các lần sau: tự mở Docker Desktop, bật 12 container, chờ `healthy`, mở web |
+| `TAT.cmd` | Dừng container (**giữ** dữ liệu) và tắt Docker Desktop để trả RAM |
+
 ## Tài liệu
 
 | File | Đọc khi |

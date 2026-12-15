@@ -77,6 +77,8 @@ docker compose up -d --build
 | Lần đầu | Khoảng 2,5 phút + thời gian tải image nền (1–2 GB, tùy mạng) | Build 7 module Java và web, tạo cơ sở dữ liệu, nạp dữ liệu mẫu |
 | Các lần sau (`docker compose up -d`) | Khoảng 30 giây | Chỉ khởi động container |
 
+Trên Windows, thay cho lệnh cuối có thể bấm đúp **`THIET-LAP-LAN-DAU.cmd`** ở thư mục repo: kiểm máy (Docker, RAM, cổng bị chiếm), build lần lượt từng service để không vượt RAM (mục 6.6), bật hệ thống, chờ đủ container `healthy` rồi mở web.
+
 Kiểm tra trạng thái:
 
 ```powershell
@@ -153,6 +155,8 @@ Mở Docker Desktop, chờ góc dưới trái hiện *Engine running*, rồi ch�
 | Dùng xong, trả RAM cho Windows | `docker compose stop` → chuột phải biểu tượng Docker ở khay hệ thống → **Quit Docker Desktop** → `wsl --shutdown` | Tắt container thôi thì máy ảo Docker vẫn giữ 2–5 GB RAM |
 
 `up -d` **không build lại code**: chỉ dùng khi code trên máy không đổi so với lần bật trước.
+
+Trên Windows có thể bấm đúp: **`BAT-DEMO.cmd`** (tự mở Docker Desktop nếu chưa chạy, bật, chờ `healthy`, mở web) và **`TAT.cmd`** (dừng container giữ dữ liệu, rồi tắt Docker Desktop). Vừa pull code mới thì dùng `THIET-LAP-LAN-DAU.cmd` để build lại.
 
 ### 3.2. Cập nhật khi có thay đổi
 
