@@ -7,7 +7,9 @@ Web của hệ thống đặt lịch khám, dựng trên nền giao diện của
 | Thư mục | Nội dung |
 |---|---|
 | `src/app/core/` | Danh sách trang theo phần việc (`app-pages.ts`), vai trò thử và interceptor gắn header danh tính, dịch vụ gọi thử API |
-| `src/app/features/home/` | Trang chủ: tình trạng các thành phần, lối vào các trang theo vai trò |
+| `src/app/features/home/` | Trang chủ: trang giới thiệu cho khách; đã đăng nhập thì `role-dashboard` chào theo vai, lối vào các trang của vai |
+| `src/app/features/schedule/` | Trang công khai *Lịch khám của các bác sĩ* (giờ trống, nút "Đăng ký lịch này" → form đặt lịch điền sẵn) |
+| `src/app/features/system/` | Trang *Trạng thái hệ thống* (chỉ quản trị): gọi thử một API mỗi thành phần qua Gateway |
 | `src/app/features/skeleton/` | Trang khung dùng chung cho các trang chưa làm |
 | `src/app/features/patient/` | Trang hồ sơ bệnh nhân (từ repo MPI) |
 | `src/app/features/{dashboard,patient-master,patient-import,facility,source-system}/` | Trang MPI cũ, ẩn khỏi menu |
@@ -17,7 +19,7 @@ Mỗi trang mới thay trang khung tương ứng: tạo component trong `src/app
 
 ## Giao diện dùng chung
 
-Mở trang **Mẫu giao diện (nhóm)** ở cuối menu (`http://localhost:4200/ui-kit`): mỗi thành phần có hình mẫu, đoạn HTML để chép và quy tắc dùng; đầu trang có bảng "trang nào dùng thành phần nào".
+Mở trang mẫu giao diện cho nhóm bằng cách gõ thẳng `http://localhost:4200/ui-kit` (không có trong menu): mỗi thành phần có hình mẫu, đoạn HTML để chép và quy tắc dùng; đầu trang có bảng "trang nào dùng thành phần nào".
 
 | Thành phần | Ở đâu | Cách dùng |
 |---|---|---|

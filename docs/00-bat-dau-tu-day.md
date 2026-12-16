@@ -111,7 +111,8 @@ Tài khoản mẫu (mật khẩu chung `123456`): `admin`, `letan`, `bs.an`, `bs
 
 ### 2.7. Kiểm tra trên web
 
-Mở http://localhost:4200. Trang chủ gọi thật một API của mỗi thành phần qua Gateway và hiển thị kết quả:
+Mở http://localhost:4200. Khách chưa đăng nhập thấy trang giới thiệu NHA V2; đã đăng nhập thì trang chủ chào theo vai ("Xin chào…" và các việc của vai đó).
+Tình trạng từng thành phần xem ở trang **Trạng thái hệ thống** (`/trang-thai-he-thong`, chỉ vai quản trị): trang này gọi thật một API của mỗi thành phần qua Gateway và hiển thị kết quả:
 
 | Kết quả | Ý nghĩa |
 |---|---|
@@ -123,17 +124,19 @@ Thành phần nào đã có phần xử lý thì báo 200, phần còn chờ ng�
 
 **Đăng nhập (Keycloak).**
 
-Bấm **Đăng nhập** ở góc phải thanh đầu trang: web chuyển sang trang Keycloak, đăng nhập xong quay lại đúng trang đang mở. Web gắn token vào mọi request; Gateway xác minh token, gắn `X-User-Id`, `X-User-Role`, `X-Doctor-Id` rồi chuyển xuống service (xem `03-hop-dong-api.md` mục A5). Header mà client tự gửi lên Gateway bị xóa. Token hết hạn thì web tự sang lại Keycloak. Menu bên trái thay đổi theo vai trò. Ô "Chế độ thử" đã bỏ.
+Bấm **Đăng nhập** ở góc phải thanh đầu trang: web chuyển sang trang Keycloak (theme `nha-v2` ở `docker/keycloak/themes/`, có "Quên mật khẩu" gửi thư qua Mailpit và nút tài khoản dùng thử), đăng nhập xong quay lại đúng trang đang mở. Web gắn token vào mọi request; Gateway xác minh token, gắn `X-User-Id`, `X-User-Role`, `X-Doctor-Id` rồi chuyển xuống service (xem `03-hop-dong-api.md` mục A5). Header mà client tự gửi lên Gateway bị xóa. Token hết hạn thì web tự sang lại Keycloak. Menu bên trái thay đổi theo vai trò. Ô "Chế độ thử" đã bỏ.
 
-Mọi vai trò đều thấy *Trang chủ* và *Chuyên khoa & bác sĩ*; ngoài ra:
+Mọi vai trò đều thấy *Trang chủ*, *Chuyên khoa & bác sĩ* và *Lịch khám của các bác sĩ* (xem giờ trống, công khai; nút "Đăng ký lịch này" với khách, bệnh nhân, lễ tân — khách bấm thì đăng nhập rồi về form đặt lịch đã điền sẵn); ngoài ra:
 
 | Vai trò | Tài khoản mẫu | Trang riêng trong menu |
 |---|---|---|
 | Khách | — | Đăng ký (và nút Đăng nhập ở thanh đầu trang) |
 | Bệnh nhân | `benhnhan` | Đặt lịch, Lịch khám của tôi, Hồ sơ bệnh nhân của tôi |
-| Lễ tân | `letan` | Đặt lịch, Hồ sơ bệnh nhân, Hàng chờ duyệt hồ sơ trùng, Lịch hẹn theo bác sĩ, Nhật ký thông báo |
-| Bác sĩ | `bs.an` | Hồ sơ bệnh nhân, Lịch khám trong ngày |
-| Quản trị | `admin` | Chuyên khoa – bác sĩ – phòng, Lịch làm việc, Tài khoản, Nhật ký thông báo, Mẫu thư |
+| Lễ tân | `letan` | Đặt lịch, Hồ sơ bệnh nhân, Hồ sơ gốc, Hàng chờ duyệt hồ sơ trùng, Lịch hẹn theo bác sĩ, Nhật ký thông báo |
+| Bác sĩ | `bs.an` | Hồ sơ bệnh nhân, Hồ sơ gốc (chỉ xem), Lịch khám trong ngày |
+| Quản trị | `admin` | Chuyên khoa – bác sĩ – phòng, Lịch làm việc, Tài khoản, Nhật ký thông báo, Mẫu thư, Trạng thái hệ thống |
+
+Trang mẫu giao diện cho nhóm (`/ui-kit`) không có trong menu, gõ thẳng địa chỉ để mở.
 
 Mật khẩu chung của các tài khoản mẫu là `123456` (lưu ở Keycloak). Mỗi trang chưa hoàn thiện hiển thị phần việc phụ trách, danh sách việc cần làm, API chính và nút **Gọi thử** để xem phản hồi thật của backend.
 
@@ -195,7 +198,7 @@ Cột "Trạng thái": ✅ đã chạy "Cách kiểm" và đạt (31/10/2026, tr
 
 | # | Thành phần | Đã có gì | Cách kiểm | Trạng thái |
 |---|---|---|---|---|
-| 1 | Hạ tầng | 12 container: 5 service nghiệp vụ, Auth, Gateway, Eureka, MySQL (6 database), RabbitMQ, Mailpit, Keycloak, web | `docker compose ps` đủ 12 dòng `healthy`; trang chủ web `http://localhost:4200` báo các thành phần UP | ✅ 12/12 `healthy`, 6 database |
+| 1 | Hạ tầng | 12 container: 5 service nghiệp vụ, Auth, Gateway, Eureka, MySQL (6 database), RabbitMQ, Mailpit, Keycloak, web | `docker compose ps` đủ 12 dòng `healthy`; trang *Trạng thái hệ thống* (đăng nhập `admin`) báo các thành phần UP | ✅ 12/12 `healthy`, 6 database |
 | 2 | Đăng nhập Keycloak | Realm (vùng tài khoản) nạp sẵn 11 tài khoản mẫu khớp `auth_db`, 4 vai trò; token có `accountId`, `role`, `doctorId` | Mở `http://localhost:8180/realms/dat-lich-kham/account`, đăng nhập bằng `benhnhan` / `123456`; trang quản trị `http://localhost:8180/admin` (`admin` / `admin_pw`) → realm `dat-lich-kham` → *Users* đủ 11 | ✅ 11 người dùng; token mẫu của `benhnhan` có `accountId` 5, `role` PATIENT; `bs.an` có `doctorId` 1 |
 | 3 | Auth Service (trọn phần) | Đăng ký; tài khoản của tôi; danh sách, tạo, khóa / mở tài khoản nhân viên (gọi Keycloak Admin API, có bù trừ khi một bên lỗi); trang *Đăng ký* và trang quản trị *Tài khoản* | Trang *Đăng ký* tạo tài khoản mới → đăng nhập Keycloak được bằng tài khoản đó; chọn vai trò `admin`, trang *Tài khoản* tạo được tài khoản bác sĩ | ⬜ Phần API đã kiểm đạt (đăng ký, trùng tên / email, tạo bác sĩ, khóa / mở, Keycloak tắt thì không còn dòng thừa); hai trang build được nhưng chưa bấm thử trên trình duyệt |
 | 4 | Giao diện chung | `frontend/src/styles/ui.css` (lớp `ui-*`), `shared/ui/` (nhãn trạng thái, hiển thị lỗi API), trang mẫu `/ui-kit` | `http://localhost:4200/ui-kit` hiển thị mẫu và quy tắc dùng | ⬜ Đã có trong code, `ng build` qua; chưa mở trình duyệt xem |
