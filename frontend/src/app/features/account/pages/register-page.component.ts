@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { IdentityService } from '../../../core/identity.service';
 import { environment } from '../../../../environments/environment';
 import { ApiErrorService } from '../../../shared/ui/api-error.service';
 import { Account } from '../models/account.model';
@@ -95,15 +96,18 @@ function samePassword(group: AbstractControl): ValidationErrors | null {
           <button class="ui-btn ui-btn-primary" type="submit" [disabled]="saving()">
             {{ saving() ? 'Đang tạo…' : 'Đăng ký' }}
           </button>
+          <p class="login-line">Đã có tài khoản? <a href="#" (click)="login($event)">Đăng nhập</a></p>
         </form>
       }
     </div>
-  `
+  `,
+  styles: ['.login-line { text-align: center; color: var(--on-surface-variant); } .login-line a { color: var(--primary); font-weight: 600; }']
 })
 export class RegisterPageComponent {
   private readonly fb = inject(FormBuilder);
   private readonly accounts = inject(AccountService);
   private readonly apiError = inject(ApiErrorService);
+  private readonly identity = inject(IdentityService);
 
   readonly accountConsoleUrl = `${environment.keycloakRealmUrl}/account`;
 
@@ -120,6 +124,11 @@ export class RegisterPageComponent {
   readonly error = signal<string | null>(null);
   readonly fieldError = signal<'username' | 'email' | null>(null);
   readonly created = signal<Account | null>(null);
+
+  login(event: Event): void {
+    event.preventDefault();
+    this.identity.login('/');
+  }
 
   invalid(name: string): boolean {
     const c = this.form.get(name);

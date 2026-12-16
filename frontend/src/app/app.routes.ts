@@ -111,7 +111,21 @@ export const routes: Routes = [
           .then(m => m.MessageTemplatesPageComponent)
       },
       {
+        path: 'lich-kham-bac-si',
+        loadComponent: () => import('./features/schedule/public-schedule-page.component')
+          .then(m => m.PublicSchedulePageComponent)
+      },
+      {
+        path: 'trang-thai-he-thong',
+        canActivate: [roleGuard],
+        data: { page: pageOf('trang-thai-he-thong') },
+        loadComponent: () => import('./features/system/system-status-page.component')
+          .then(m => m.SystemStatusPageComponent)
+      },
+      {
         path: 'booking',
+        canActivate: [roleGuard],
+        data: { page: pageOf('booking') },
         loadComponent: () => import('./features/booking/pages/booking-page.component')
           .then(m => m.BookingPageComponent)
       },

@@ -36,16 +36,21 @@ const ALL: Role[] = ['GUEST', 'PATIENT', 'RECEPTIONIST', 'DOCTOR', 'ADMIN'];
 // Danh sách trang của hệ thống, mỗi trang thuộc một phần việc. Sidebar và router cùng đọc danh sách này.
 export const APP_PAGES: AppPage[] = [
   {
-    path: 'register', title: 'Đăng ký', icon: 'person_add', roles: ['GUEST'], part: 'P6',
-    summary: 'Tạo tài khoản bệnh nhân mới; Auth Service cấp mã tài khoản rồi tạo người dùng trong Keycloak.',
-    tasks: [], api: { method: 'POST', path: '/auth/register' }, implemented: true
-  },
-  {
     path: 'doctors', title: 'Chuyên khoa & bác sĩ', icon: 'stethoscope', roles: ALL, part: 'P3',
     summary: 'Ai cũng xem được danh sách chuyên khoa và bác sĩ, không cần đăng nhập.',
     tasks: ['Danh sách chuyên khoa (GET /api/v1/specialties)', 'Lọc bác sĩ theo chuyên khoa (GET /api/v1/doctors?specialtyId=)', 'Xem lịch làm việc trong tuần của một bác sĩ'],
     api: { method: 'GET', path: '/doctors' },
     implemented: true
+  },
+  {
+    path: 'lich-kham-bac-si', title: 'Lịch khám của các bác sĩ', icon: 'calendar_view_week', roles: ALL, part: 'P2',
+    summary: 'Ai cũng xem được giờ còn trống của từng bác sĩ theo ngày, không cần đăng nhập.',
+    tasks: [], api: { method: 'GET', path: '/slots?doctorId=1&date={today}' }, implemented: true
+  },
+  {
+    path: 'register', title: 'Đăng ký', icon: 'person_add', roles: ['GUEST'], part: 'P6',
+    summary: 'Tạo tài khoản bệnh nhân mới; Auth Service cấp mã tài khoản rồi tạo người dùng trong Keycloak.',
+    tasks: [], api: { method: 'POST', path: '/auth/register' }, implemented: true
   },
   {
     path: 'booking', title: 'Đặt lịch khám', icon: 'event_available', roles: ['PATIENT', 'RECEPTIONIST'], part: 'P2',
@@ -136,6 +141,11 @@ export const APP_PAGES: AppPage[] = [
     tasks: ['Xem 3 mẫu (GET /api/v1/reminders/templates)', 'Sửa tiêu đề, nội dung một mẫu (PUT /api/v1/reminders/templates/{type})'],
     api: { method: 'GET', path: '/reminders/templates' },
     implemented: true
+  },
+  {
+    path: 'trang-thai-he-thong', title: 'Trạng thái hệ thống', icon: 'monitor_heart', roles: ['ADMIN'], part: 'P4',
+    summary: 'Quản trị viên xem các thành phần của hệ thống có đang chạy không.',
+    tasks: [], api: { method: 'GET', path: '/specialties' }, implemented: true
   }
 ];
 
