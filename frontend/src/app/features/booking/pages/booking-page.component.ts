@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
+import { of, switchMap } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -8,12 +9,13 @@ import { Patient } from '../../patient/models/patient.model';
 import { IdentityService } from '../../../core/identity.service';
 import { ApiErrorService } from '../../../shared/ui/api-error.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
+import { SlotPickerComponent, PickedSlot } from '../../../shared/components/slot-picker/slot-picker.component';
 import { StatusBadgeComponent } from '../../../shared/ui/status-badge.component';
 
 @Component({
   selector: 'app-booking-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, StatusBadgeComponent],
+  imports: [CommonModule, FormsModule, RouterLink, StatusBadgeComponent, SlotPickerComponent],
   templateUrl: './booking-page.component.html',
   styleUrls: ['./booking-page.component.css']
 })
@@ -23,13 +25,14 @@ export class BookingPageComponent implements OnInit, OnDestroy {
   private readonly apiError = inject(ApiErrorService);
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
-  private pendingStart: string | null = null;
+  initDate: string | null = null;
+  initStart: string | null = null;
+  pickerKey = 0;
 
   readonly currentIdentity = this.identityService.identity;
 
   specialties: Specialty[] = [];
   doctors: Doctor[] = [];
-  slots: Slot[] = [];
   myPatients: Patient[] = [];
 
   selectedSpecialtyId: number | null = null;
@@ -41,7 +44,6 @@ export class BookingPageComponent implements OnInit, OnDestroy {
 
   loadingSpecialties = false;
   loadingDoctors = false;
-  loadingSlots = false;
   submittingHold = false;
   submittingConfirm = false;
 
@@ -64,10 +66,8 @@ export class BookingPageComponent implements OnInit, OnDestroy {
     const doctorId = Number(q.get('doctorId'));
     if (doctorId > 0) {
       this.selectedDoctorId = doctorId;
-      this.pendingStart = q.get('start');
-      if (q.get('date')) {
-        this.selectedDate = q.get('date') as string;
-      }
+      this.initStart = q.get('start');
+      this.initDate = q.get('date');
     }
 
     this.loadSpecialties();
@@ -101,9 +101,6 @@ export class BookingPageComponent implements OnInit, OnDestroy {
         this.loadingDoctors = false;
         if (this.doctors.length > 0 && !this.selectedDoctorId) {
           this.selectedDoctorId = this.doctors[0].id;
-          this.loadSlots();
-        } else if (this.pendingStart && !this.slots.length && !this.loadingSlots) {
-          this.loadSlots();
         }
       },
       error: (err) => {
@@ -116,52 +113,20 @@ export class BookingPageComponent implements OnInit, OnDestroy {
   onSpecialtyChange(): void {
     this.selectedDoctorId = null;
     this.selectedSlot = null;
-    this.slots = [];
+    this.initDate = null;
+    this.initStart = null;
     this.loadDoctors();
   }
 
   onDoctorChange(): void {
     this.selectedSlot = null;
-    this.loadSlots();
+    this.initDate = null;
+    this.initStart = null;
   }
 
-  onDateChange(): void {
-    this.selectedSlot = null;
-    this.loadSlots();
-  }
-
-  loadSlots(): void {
-    if (!this.selectedDoctorId || !this.selectedDate) {
-      this.slots = [];
-      return;
-    }
-    this.loadingSlots = true;
-    this.bookingService.getSlots(this.selectedDoctorId, this.selectedDate).subscribe({
-      next: (data) => {
-        this.slots = data;
-        this.loadingSlots = false;
-        if (this.pendingStart) {
-          const wanted = this.slots.find(s => s.startTime === this.pendingStart && s.available);
-          if (wanted) {
-            this.selectedSlot = wanted;
-          } else {
-            this.toast.warning('Giờ đã chọn không còn trống', 'Bạn vui lòng chọn một giờ khác.');
-          }
-          this.pendingStart = null;
-        }
-        // Nếu slot đang chọn đã bị chiếm, hủy chọn
-        if (this.selectedSlot) {
-          const match = this.slots.find(s => s.startTime === this.selectedSlot?.startTime);
-          if (!match || !match.available) {
-            this.selectedSlot = null;
-          }
-        }
-      },
-      error: (err) => {
-        this.apiError.show(err);
-        this.loadingSlots = false;
-      }
-    });
+  onSlotPicked(p: PickedSlot): void {
+    this.selectedSlot = p.slot;
+    this.selectedDate = p.date;
   }
 
   loadPatients(): void {
@@ -208,15 +173,13 @@ export class BookingPageComponent implements OnInit, OnDestroy {
         this.heldAppointment = res;
         this.toast.success('Giữ chỗ thành công', 'Bạn có 5 phút để xác nhận đặt lịch khám.');
         this.startCountdown(res.holdExpiresAt);
-        // Tải lại slot để hiển thị slot vừa giữ đã khóa
-        this.loadSlots();
       },
       error: (err) => {
         this.submittingHold = false;
         if (this.apiError.is(err, 'SLOT_ALREADY_HELD')) {
           this.toast.warning('Khung giờ đã bị giữ', 'Khung giờ này vừa có người giữ chỗ. Danh sách giờ đã được cập nhật.');
           this.selectedSlot = null;
-          this.loadSlots();
+          this.pickerKey++;
         } else {
           this.apiError.show(err);
         }
@@ -227,8 +190,15 @@ export class BookingPageComponent implements OnInit, OnDestroy {
   onConfirm(): void {
     if (!this.heldAppointment) return;
 
+    const held = this.heldAppointment;
+    const newReason = this.reason.trim();
+    const patientChanged = Number(this.selectedPatientId) !== held.patientId;
+    const reasonChanged = newReason !== (held.reason ?? '');
     this.submittingConfirm = true;
-    this.bookingService.confirm(this.heldAppointment.id).subscribe({
+    const prepare$ = patientChanged || reasonChanged
+      ? this.bookingService.updateHeld(held.id, { patientId: Number(this.selectedPatientId), reason: newReason })
+      : of(held);
+    prepare$.pipe(switchMap(() => this.bookingService.confirm(held.id))).subscribe({
       next: (res) => {
         this.submittingConfirm = false;
         this.clearCountdown();
@@ -242,7 +212,7 @@ export class BookingPageComponent implements OnInit, OnDestroy {
           this.toast.error('Hết hạn giữ chỗ', 'Thời gian giữ chỗ 5 phút đã qua. Vui lòng chọn và giữ lại slot.');
           this.heldAppointment = null;
           this.clearCountdown();
-          this.loadSlots();
+          this.pickerKey++;
         } else {
           this.apiError.show(err);
         }
@@ -256,7 +226,9 @@ export class BookingPageComponent implements OnInit, OnDestroy {
     this.confirmedAppointment = null;
     this.selectedSlot = null;
     this.reason = '';
-    this.loadSlots();
+    this.initDate = null;
+    this.initStart = null;
+    this.pickerKey++;
   }
 
   private startCountdown(expiresAtStr?: string): void {
@@ -276,7 +248,7 @@ export class BookingPageComponent implements OnInit, OnDestroy {
         this.clearCountdown();
         this.toast.warning('Hết hạn giữ chỗ', 'Khung giờ giữ chỗ đã hết hạn. Slot đã được nhả cho người khác.');
         this.heldAppointment = null;
-        this.loadSlots();
+        this.pickerKey++;
       }
     };
 

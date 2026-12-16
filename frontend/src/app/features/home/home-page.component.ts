@@ -16,14 +16,6 @@ import { RoleDashboardComponent } from './role-dashboard.component';
           <div class="hero-text">
             <h1>Đặt lịch khám dễ dàng, không phải xếp hàng chờ</h1>
             <p>Chọn bác sĩ, chọn giờ còn trống và nhận thư nhắc lịch khám ngay trong hộp thư của bạn.</p>
-            <div class="hero-actions">
-              <a class="ui-btn ui-btn-primary big" routerLink="/lich-kham-bac-si">
-                <span class="material-symbols-outlined">event_available</span> Đặt lịch khám
-              </a>
-              <a class="ui-btn ui-btn-outline big" routerLink="/doctors">
-                <span class="material-symbols-outlined">stethoscope</span> Xem bác sĩ
-              </a>
-            </div>
           </div>
           <img class="hero-img" src="/hero-bac-si.webp" alt="Bác sĩ đang tư vấn cho bệnh nhân" width="1200" height="675">
         </section>
@@ -37,6 +29,14 @@ import { RoleDashboardComponent } from './role-dashboard.component';
               <li><span class="num">2</span><div><strong>Chọn giờ còn trống</strong><br>Xem lịch của bác sĩ theo từng ngày.</div></li>
               <li><span class="num">3</span><div><strong>Xác nhận</strong><br>Nhận thư xác nhận và thư nhắc trước giờ khám.</div></li>
             </ol>
+            <div class="hero-actions steps-actions">
+              <a class="ui-btn ui-btn-primary big" routerLink="/lich-kham-bac-si">
+                <span class="material-symbols-outlined">event_available</span> Đặt lịch khám
+              </a>
+              <a class="ui-btn ui-btn-outline big" routerLink="/doctors">
+                <span class="material-symbols-outlined">stethoscope</span> Xem bác sĩ
+              </a>
+            </div>
           </div>
         </section>
 
@@ -69,6 +69,7 @@ import { RoleDashboardComponent } from './role-dashboard.component';
       background: var(--surface-container-lowest); border: 1px solid var(--outline-variant); border-radius: 1.5rem; padding: 2rem; overflow: hidden; }
     .hero-text p { color: var(--on-surface-variant); margin: 1rem 0 1.5rem; font-size: 1.05rem; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .steps-actions { margin-top: 1.5rem; }
     .big { padding: .75rem 1.4rem; border-radius: .9rem; font-size: 1rem; }
     img { width: 100%; height: auto; border-radius: 1rem; display: block; }
     ol { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 1rem; }

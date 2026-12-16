@@ -3,13 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ProviderCatalogService } from '../services/provider-catalog.service';
-import { Doctor, Specialty, WorkSchedule, dayOfWeekLabel } from '../models/provider.model';
+import { Doctor, Specialty } from '../models/provider.model';
+import { SlotPickerComponent } from '../../../shared/components/slot-picker/slot-picker.component';
 import { ApiErrorService } from '../../../shared/ui/api-error.service';
 
 @Component({
   selector: 'app-doctors-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, SlotPickerComponent],
   template: `
     <section class="ui-page">
       <header class="ui-page-header">
@@ -42,33 +43,6 @@ import { ApiErrorService } from '../../../shared/ui/api-error.service';
           </select>
         </div>
       </div>
-
-      @if (specialties.length > 0) {
-        <div class="ui-card" style="margin-bottom: 16px;">
-          <h2 style="margin: 0 0 10px; font-size: 1rem;">Danh mục chuyên khoa ({{ specialties.length }})</h2>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <button
-              type="button"
-              class="ui-btn"
-              [class.ui-btn-primary]="selectedSpecialtyId === null"
-              [class.ui-btn-outline]="selectedSpecialtyId !== null"
-              (click)="selectSpecialty(null)">
-              Tất cả
-            </button>
-            @for (spec of specialties; track spec.id) {
-              <button
-                type="button"
-                class="ui-btn"
-                [class.ui-btn-primary]="selectedSpecialtyId === spec.id"
-                [class.ui-btn-outline]="selectedSpecialtyId !== spec.id"
-                (click)="selectSpecialty(spec.id)"
-                [title]="spec.description || spec.name">
-                {{ spec.name }}
-              </button>
-            }
-          </div>
-        </div>
-      }
 
       @if (loadingDoctors) {
         <div class="ui-card">Đang tải danh sách bác sĩ...</div>
@@ -118,37 +92,7 @@ import { ApiErrorService } from '../../../shared/ui/api-error.service';
             <button type="button" class="ui-btn ui-btn-outline" (click)="selectedDoctor = null">Đóng</button>
           </div>
 
-          @if (loadingSchedules) {
-            <p>Đang tải lịch làm việc...</p>
-          } @else if (activeSchedules.length === 0) {
-            <p>Bác sĩ chưa có ca làm việc nào đang hoạt động.</p>
-          } @else {
-            <table class="ui-table">
-              <thead>
-                <tr>
-                  <th>Thứ</th>
-                  <th>Giờ làm việc</th>
-                  <th>Phòng khám</th>
-                  <th>Thời lượng / lượt</th>
-                  <th>Hiệu lực</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (s of activeSchedules; track s.id) {
-                  <tr>
-                    <td><strong>{{ dayLabel(s.dayOfWeek) }}</strong></td>
-                    <td>{{ s.startTime.slice(0, 5) }} – {{ s.endTime.slice(0, 5) }}</td>
-                    <td>{{ s.roomName }}</td>
-                    <td>{{ s.slotMinutes }} phút</td>
-                    <td>
-                      Từ {{ s.effectiveFrom }}
-                      @if (s.effectiveTo) { đến {{ s.effectiveTo }} }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          }
+          <app-slot-picker [doctorId]="selectedDoctor.id" mode="navigate" />
         </div>
       }
     </section>
@@ -162,28 +106,15 @@ export class DoctorsPageComponent implements OnInit {
   doctors: Doctor[] = [];
   selectedSpecialtyId: number | null = null;
   selectedDoctor: Doctor | null = null;
-  schedules: WorkSchedule[] = [];
 
   loadingDoctors = false;
-  loadingSchedules = false;
   errorMessage = '';
-
-  readonly dayLabel = dayOfWeekLabel;
-
-  get activeSchedules(): WorkSchedule[] {
-    return this.schedules.filter(s => s.active);
-  }
 
   ngOnInit(): void {
     this.catalogService.listSpecialties().subscribe({
       next: (data) => (this.specialties = data),
       error: (err) => (this.errorMessage = this.apiError.show(err).message)
     });
-    this.loadDoctors();
-  }
-
-  selectSpecialty(specialtyId: number | null): void {
-    this.selectedSpecialtyId = specialtyId;
     this.loadDoctors();
   }
 
@@ -209,18 +140,6 @@ export class DoctorsPageComponent implements OnInit {
       return;
     }
     this.selectedDoctor = doctor;
-    this.loadingSchedules = true;
-    this.schedules = [];
-    this.catalogService.listWorkSchedules(doctor.id).subscribe({
-      next: (data) => {
-        this.schedules = data;
-        this.loadingSchedules = false;
-      },
-      error: (err) => {
-        this.errorMessage = this.apiError.show(err).message;
-        this.loadingSchedules = false;
-      }
-    });
   }
 }
 

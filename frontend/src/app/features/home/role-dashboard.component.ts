@@ -18,26 +18,27 @@ type CardState = 'loading' | 'ready' | 'error';
 
       @switch (identity.role()) {
         @case ('PATIENT') {
-          <div class="summary">
+          <div class="next-card">
             <span class="material-symbols-outlined">event_upcoming</span>
-            <div>
-              <div class="summary-title">Lịch khám sắp tới</div>
+            <div class="next-body">
+              <div class="next-title">Lịch khám sắp tới</div>
               @if (state() === 'loading') {
-                <div class="summary-text">Đang tải...</div>
+                <div class="next-sub">Đang tải...</div>
               } @else if (state() === 'error') {
-                <div class="summary-text">Chưa xem được lịch khám lúc này. Bạn thử tải lại trang sau ít phút.</div>
+                <div class="next-sub">Chưa xem được lịch khám lúc này. Bạn thử tải lại trang sau ít phút.</div>
               } @else {
                 @if (next(); as n) {
-                  <div class="summary-text">
-                    <strong>{{ formatDateTime(n.startTime) }}</strong>
-                    @if (n.doctor) { · {{ n.doctor.fullName }} }
+                  <div class="next-time">{{ n.startTime.slice(11, 16) }} · {{ n.startTime.slice(8, 10) }}/{{ n.startTime.slice(5, 7) }}/{{ n.startTime.slice(0, 4) }}</div>
+                  <div class="next-sub">
+                    @if (n.doctor) { {{ n.doctor.fullName }} }
                     @if (n.room) { · {{ n.room.name }} }
                   </div>
                 } @else {
-                  <div class="summary-text">Bạn chưa có lịch khám nào sắp tới.</div>
+                  <div class="next-sub">Bạn chưa có lịch khám nào sắp tới.</div>
                 }
               }
             </div>
+            <a class="next-btn" routerLink="/my-appointments">Xem chi tiết</a>
           </div>
         }
         @case ('RECEPTIONIST') {
@@ -95,6 +96,13 @@ type CardState = 'loading' | 'ready' | 'error';
     .dash { display: flex; flex-direction: column; gap: 1rem; }
     h2 { font: var(--font-title-lg); }
     .hint { color: var(--on-surface-variant); }
+    .next-card { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding: 1.5rem; background: var(--primary); color: var(--on-primary); border-radius: 1rem; box-shadow: 0 4px 14px rgba(0, 97, 148, .25); }
+    .next-card .material-symbols-outlined { font-size: 3rem; }
+    .next-body { flex: 1; min-width: 14rem; }
+    .next-title { font-size: .9rem; opacity: .9; }
+    .next-time { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+    .next-sub { font-size: 1rem; }
+    .next-btn { background: var(--on-primary); color: var(--primary); padding: .6rem 1.2rem; border-radius: .75rem; font-weight: 600; }
     .summary { display: flex; gap: .75rem; align-items: center; padding: 1rem; background: var(--surface-container-lowest); border: 1px solid var(--outline-variant); border-radius: .75rem; }
     .summary .material-symbols-outlined { color: var(--primary); font-size: 2rem; }
     .summary-title { font-size: .8rem; color: var(--on-surface-variant); }

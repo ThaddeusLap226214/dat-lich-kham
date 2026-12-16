@@ -62,6 +62,21 @@ import { StatusBadgeComponent } from '../../../shared/ui/status-badge.component'
       } @else if (appointments.length === 0) {
         <div class="ui-card">Bạn chưa có lịch khám nào.</div>
       } @else {
+        <h2 class="sec-title">Lịch sắp tới</h2>
+        @if (upcoming.length === 0) {
+          <div class="ui-card">Bạn chưa có lịch sắp tới.</div>
+        } @else {
+          <ng-container *ngTemplateOutlet="tbl; context: { $implicit: upcoming }" />
+        }
+        <h2 class="sec-title">Lịch đã qua và đã hủy</h2>
+        @if (past.length === 0) {
+          <div class="ui-card">Chưa có lịch đã qua hoặc đã hủy.</div>
+        } @else {
+          <ng-container *ngTemplateOutlet="tbl; context: { $implicit: past }" />
+        }
+      }
+
+      <ng-template #tbl let-list>
         <div class="ui-card" style="padding: 0; overflow-x: auto;">
           <table class="ui-table">
             <thead>
@@ -77,7 +92,7 @@ import { StatusBadgeComponent } from '../../../shared/ui/status-badge.component'
               </tr>
             </thead>
             <tbody>
-              @for (a of appointments; track a.appointmentId) {
+              @for (a of list; track a.appointmentId) {
                 <tr>
                   <td>#{{ a.appointmentId }}</td>
                   <td>
@@ -120,9 +135,10 @@ import { StatusBadgeComponent } from '../../../shared/ui/status-badge.component'
             </tbody>
           </table>
         </div>
-      }
+      </ng-template>
     </section>
-  `
+  `,
+  styles: [`.sec-title { font-size: 1.1rem; margin: 1.25rem 0 .6rem; }`]
 })
 export class MyAppointmentsPageComponent implements OnInit {
   private readonly agendaService = inject(AppointmentAgendaService);
@@ -136,6 +152,18 @@ export class MyAppointmentsPageComponent implements OnInit {
   loading = false;
   processing = false;
   errorMessage = '';
+
+  get upcoming(): AppointmentView[] {
+    return this.appointments.filter(a => this.isUpcoming(a));
+  }
+
+  get past(): AppointmentView[] {
+    return this.appointments.filter(a => !this.isUpcoming(a));
+  }
+
+  private isUpcoming(a: AppointmentView): boolean {
+    return (a.status === 'HELD' || a.status === 'CONFIRMED') && new Date(a.startTime).getTime() > Date.now();
+  }
 
   cancellingTarget: AppointmentView | null = null;
   cancelReason = '';
