@@ -52,6 +52,7 @@ public final class RoleRules {
         rule(ANY, "/api/v1/duplicate-candidates/**", RECEPTIONIST),
 
         rule(WRITE, "/api/v1/appointments/hold", PATIENT_RECEPTIONIST),
+        rule(HttpMethod.PATCH::equals, "/api/v1/appointments/*", PATIENT_RECEPTIONIST),
         rule(READ, "/api/v1/appointments", RECEPTIONIST_DOCTOR),
 
         rule(READ, "/api/v1/reminders/logs", ADMIN_RECEPTIONIST),

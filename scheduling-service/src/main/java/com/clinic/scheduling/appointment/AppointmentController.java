@@ -3,11 +3,13 @@ package com.clinic.scheduling.appointment;
 import com.clinic.scheduling.appointment.dto.AppointmentResponse;
 import com.clinic.scheduling.appointment.dto.CancelRequest;
 import com.clinic.scheduling.appointment.dto.HoldRequest;
+import com.clinic.scheduling.appointment.dto.UpdateHeldRequest;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -35,6 +37,12 @@ public class AppointmentController {
                                     @RequestHeader("X-User-Id") Long accountId,
                                     @RequestHeader("X-User-Role") String role) {
         return appointmentService.hold(request, accountId, role);
+    }
+
+    @PatchMapping("/{id}")
+    public AppointmentResponse updateHeld(@PathVariable Long id, @Valid @RequestBody UpdateHeldRequest request,
+                                          @RequestHeader("X-User-Id") Long accountId) {
+        return appointmentService.updateHeld(id, request, accountId);
     }
 
     @PostMapping("/{id}/confirm")

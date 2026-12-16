@@ -2,6 +2,7 @@ package com.clinic.scheduling.appointment;
 
 import com.clinic.scheduling.appointment.dto.AppointmentResponse;
 import com.clinic.scheduling.appointment.dto.HoldRequest;
+import com.clinic.scheduling.appointment.dto.UpdateHeldRequest;
 import com.clinic.scheduling.client.ProviderClient;
 import com.clinic.scheduling.client.WorkingHours;
 import com.clinic.scheduling.common.BusinessException;
@@ -153,6 +154,48 @@ public class AppointmentService {
         }
 
         return AppointmentResponse.from(appointment);
+    }
+
+    @Transactional
+    public AppointmentResponse updateHeld(Long id, UpdateHeldRequest request, Long accountId) {
+        Appointment appointment = appointmentRepository.findById(id)
+            .orElseThrow(() -> BusinessException.notFound("Lịch hẹn", id));
+
+        if (!appointment.getBookedByAccountId().equals(accountId)) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Chỉ người giữ chỗ mới được sửa thông tin");
+        }
+        if (appointment.getStatus() != AppointmentStatus.HELD) {
+            throw new BusinessException(HttpStatus.CONFLICT, "INVALID_STATUS", "Lịch hẹn không ở trạng thái giữ chỗ");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        if (appointment.getHoldExpiresAt() != null && now.isAfter(appointment.getHoldExpiresAt())) {
+            appointment.setStatus(AppointmentStatus.EXPIRED);
+            appointmentRepository.save(appointment);
+            throw new BusinessException(HttpStatus.CONFLICT, "HOLD_EXPIRED", "Đã hết thời gian giữ chỗ (quá 5 phút)");
+        }
+
+        Long newPatientId = request.patientId();
+        if (newPatientId != null && !newPatientId.equals(appointment.getPatientId())) {
+            int upcomingCount = appointmentRepository.countByPatientIdAndStatusInAndStartTimeAfter(
+                newPatientId, List.of(AppointmentStatus.HELD, AppointmentStatus.CONFIRMED), now);
+            if (upcomingCount >= maxUpcomingPerPatient) {
+                throw new BusinessException(HttpStatus.CONFLICT, "TOO_MANY_APPOINTMENTS",
+                    "Hồ sơ này đã có " + upcomingCount + " lịch hẹn sắp tới, tối đa cho phép là " + maxUpcomingPerPatient);
+            }
+            List<Appointment> overlapping = appointmentRepository.findOverlappingForPatient(
+                newPatientId, List.of(AppointmentStatus.HELD, AppointmentStatus.CONFIRMED),
+                appointment.getStartTime(), appointment.getEndTime());
+            if (!overlapping.isEmpty()) {
+                throw new BusinessException(HttpStatus.CONFLICT, "PATIENT_TIME_CONFLICT",
+                    "Bệnh nhân đã có lịch hẹn khác trong khung giờ này");
+            }
+            appointment.setPatientId(newPatientId);
+        }
+        if (request.reason() != null) {
+            appointment.setReason(request.reason().isBlank() ? null : request.reason());
+        }
+        return AppointmentResponse.from(appointmentRepository.save(appointment));
     }
 
     @Transactional

@@ -161,6 +161,73 @@ class AppointmentServiceTest {
             .satisfies(t -> assertCode(t, HttpStatus.BAD_REQUEST, "SLOT_NOT_IN_SCHEDULE"));
     }
 
+    // ---------- Sửa khi đang giữ chỗ ----------
+
+    private Appointment held(long bookedBy, LocalDateTime expires) {
+        Appointment a = confirmed(slot0750, bookedBy);
+        a.setStatus(AppointmentStatus.HELD);
+        a.setHoldExpiresAt(expires);
+        return a;
+    }
+
+    @Test
+    void updateHeld_DoiHoSoVaLyDo_ThanhCong() {
+        Appointment a = held(2L, LocalDateTime.now().plusMinutes(3));
+        when(appointmentRepository.findById(20L)).thenReturn(Optional.of(a));
+        when(appointmentRepository.save(a)).thenReturn(a);
+
+        AppointmentResponse r = service.updateHeld(20L, new com.clinic.scheduling.appointment.dto.UpdateHeldRequest(9L, "Đau đầu"), 2L);
+
+        assertThat(r.patientId()).isEqualTo(9L);
+        assertThat(a.getReason()).isEqualTo("Đau đầu");
+    }
+
+    @Test
+    void updateHeld_HoSoMoiDaCo5LichSapToi_409TooManyAppointments() {
+        Appointment a = held(2L, LocalDateTime.now().plusMinutes(3));
+        when(appointmentRepository.findById(20L)).thenReturn(Optional.of(a));
+        when(appointmentRepository.countByPatientIdAndStatusInAndStartTimeAfter(eq(9L), anyCollection(), any())).thenReturn(5);
+
+        assertThatThrownBy(() -> service.updateHeld(20L, new com.clinic.scheduling.appointment.dto.UpdateHeldRequest(9L, null), 2L))
+            .satisfies(t -> assertCode(t, HttpStatus.CONFLICT, "TOO_MANY_APPOINTMENTS"));
+    }
+
+    @Test
+    void updateHeld_HoSoMoiChongGio_409PatientTimeConflict() {
+        Appointment a = held(2L, LocalDateTime.now().plusMinutes(3));
+        when(appointmentRepository.findById(20L)).thenReturn(Optional.of(a));
+        when(appointmentRepository.findOverlappingForPatient(eq(9L), anyCollection(), eq(slot0750), eq(slot0750.plusMinutes(20))))
+            .thenReturn(List.of(confirmed(slot0750, 2L)));
+
+        assertThatThrownBy(() -> service.updateHeld(20L, new com.clinic.scheduling.appointment.dto.UpdateHeldRequest(9L, null), 2L))
+            .satisfies(t -> assertCode(t, HttpStatus.CONFLICT, "PATIENT_TIME_CONFLICT"));
+    }
+
+    @Test
+    void updateHeld_QuaHan_409HoldExpired() {
+        Appointment a = held(2L, LocalDateTime.now().minusSeconds(1));
+        when(appointmentRepository.findById(20L)).thenReturn(Optional.of(a));
+
+        assertThatThrownBy(() -> service.updateHeld(20L, new com.clinic.scheduling.appointment.dto.UpdateHeldRequest(null, "x"), 2L))
+            .satisfies(t -> assertCode(t, HttpStatus.CONFLICT, "HOLD_EXPIRED"));
+    }
+
+    @Test
+    void updateHeld_KhongPhaiHeld_409InvalidStatus() {
+        when(appointmentRepository.findById(20L)).thenReturn(Optional.of(confirmed(slot0750, 2L)));
+
+        assertThatThrownBy(() -> service.updateHeld(20L, new com.clinic.scheduling.appointment.dto.UpdateHeldRequest(null, "x"), 2L))
+            .satisfies(t -> assertCode(t, HttpStatus.CONFLICT, "INVALID_STATUS"));
+    }
+
+    @Test
+    void updateHeld_NguoiKhac_403() {
+        when(appointmentRepository.findById(20L)).thenReturn(Optional.of(held(2L, LocalDateTime.now().plusMinutes(3))));
+
+        assertThatThrownBy(() -> service.updateHeld(20L, new com.clinic.scheduling.appointment.dto.UpdateHeldRequest(null, "x"), 3L))
+            .satisfies(t -> assertCode(t, HttpStatus.FORBIDDEN, "FORBIDDEN"));
+    }
+
     // ---------- Xác nhận ----------
 
     @Test

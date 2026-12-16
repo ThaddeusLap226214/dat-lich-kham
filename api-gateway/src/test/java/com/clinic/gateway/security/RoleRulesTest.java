@@ -64,6 +64,9 @@ class RoleRulesTest {
     void lichHen() {
         assertThat(ok(HttpMethod.POST, "/api/v1/appointments/hold", "DOCTOR")).isFalse();
         assertThat(ok(HttpMethod.POST, "/api/v1/appointments/hold", "PATIENT")).isTrue();
+        assertThat(ok(HttpMethod.PATCH, "/api/v1/appointments/5", "PATIENT")).isTrue();
+        assertThat(ok(HttpMethod.PATCH, "/api/v1/appointments/5", "RECEPTIONIST")).isTrue();
+        assertThat(ok(HttpMethod.PATCH, "/api/v1/appointments/5", "DOCTOR")).isFalse();
         assertThat(ok(HttpMethod.GET, "/api/v1/appointments", "PATIENT")).isFalse();
         assertThat(ok(HttpMethod.GET, "/api/v1/appointments/mine", "PATIENT")).isTrue();
     }
