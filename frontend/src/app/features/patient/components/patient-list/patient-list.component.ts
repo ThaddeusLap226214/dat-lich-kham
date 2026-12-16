@@ -43,6 +43,8 @@ export class PatientListComponent implements OnInit {
   patients = signal<Patient[]>([]);
   pageMeta = signal<PageMeta | null>(null);
   isLoading = signal(false);
+  loadFailed = signal(false);
+  statsFailed = signal(false);
 
   private searchParams: PatientSearchParams = { ...defaultSearchParams };
 
@@ -86,6 +88,7 @@ export class PatientListComponent implements OnInit {
 
   loadPatients(): void {
     this.isLoading.set(true);
+    this.loadFailed.set(false);
     this.patientService.search(this.searchParams).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
@@ -101,12 +104,16 @@ export class PatientListComponent implements OnInit {
       },
       error: (error: { error?: { message?: string } }) => {
         this.toastService.error('Lỗi hệ thống', error?.error?.message || 'Không thể tải danh sách bệnh nhân');
+        this.patients.set([]);
+        this.pageMeta.set(null);
+        this.loadFailed.set(true);
         this.isLoading.set(false);
       }
     });
   }
 
   loadStats(): void {
+    this.statsFailed.set(false);
     forkJoin({
       all: this.patientService.search({ size: 1 }),
       temporary: this.patientService.search({ status: PatientStatus.TEMPORARY, size: 1 }),
@@ -119,7 +126,7 @@ export class PatientListComponent implements OnInit {
         this.temporaryCount.set(temporary.totalElements);
         this.activeCount.set(active.totalElements);
       },
-      error: () => {}
+      error: () => this.statsFailed.set(true)
     });
   }
 
@@ -186,7 +193,7 @@ export class PatientListComponent implements OnInit {
     }).subscribe({
       next: (updated) => {
         if (updated.status === PatientStatus.ACTIVE) {
-          this.toastService.success('Thành công', 'Đã bổ sung giấy tờ và chuyển hồ sơ thành ACTIVE');
+          this.toastService.success('Thành công', 'Đã bổ sung giấy tờ và chuyển hồ sơ sang trạng thái đã xác minh');
         } else {
           this.toastService.warning('Cảnh báo trùng lặp', 'Giấy tờ này đã thuộc hồ sơ khác! Đã ghi nhận vào Hàng chờ duyệt trùng.');
         }

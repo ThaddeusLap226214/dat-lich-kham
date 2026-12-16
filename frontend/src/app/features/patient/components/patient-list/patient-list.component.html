@@ -17,6 +17,7 @@
   </div>
 </div>
 
+@if (!loadFailed() && !statsFailed()) {
 <div class="stats-grid">
   <div class="stat-card stat-card-primary">
     <div class="stat-background"></div>
@@ -68,6 +69,8 @@
     </div>
   </div>
 </div>
+
+}
 
 <div class="filter-toolbar">
   <div class="search-box">
@@ -126,6 +129,13 @@
           <td colspan="8" class="loading-cell">
             <div class="loading-spinner"></div>
             <span>Đang tải dữ liệu...</span>
+          </td>
+        </tr>
+        } @else if (loadFailed()) {
+        <tr>
+          <td colspan="8" class="empty-cell">
+            <span class="material-symbols-outlined">error</span>
+            <p>Chưa tải được danh sách bệnh nhân lúc này. Bạn bấm nút làm mới ở trên hoặc thử lại sau ít phút.</p>
           </td>
         </tr>
         } @else if (patients().length === 0) {
@@ -218,7 +228,7 @@
       </div>
       <div class="modal-body">
         <p class="modal-desc">
-          Bổ sung giấy tờ cho hồ sơ tạm <strong>#{{ selectedPatientForIdentity.id }} — {{ selectedPatientForIdentity.fullName }}</strong>. Nếu giấy tờ hợp lệ và chưa ai có, hồ sơ sẽ chuyển sang <strong>ACTIVE</strong>.
+          Bổ sung giấy tờ cho hồ sơ tạm <strong>#{{ selectedPatientForIdentity.id }} — {{ selectedPatientForIdentity.fullName }}</strong>. Nếu giấy tờ hợp lệ và chưa ai có, hồ sơ sẽ chuyển sang trạng thái <strong>đã xác minh</strong>.
         </p>
         <div class="form-group">
           <label class="form-label">Loại giấy tờ:</label>

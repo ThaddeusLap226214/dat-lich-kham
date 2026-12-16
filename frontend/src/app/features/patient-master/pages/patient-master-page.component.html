@@ -1,9 +1,9 @@
 <div class="master-page">
   <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
     <div>
-      <h2 class="page-title">Hồ sơ gốc bệnh nhân (patient_masters)</h2>
+      <h2 class="page-title">Hồ sơ gốc bệnh nhân</h2>
       <p class="page-subtitle">
-        Bảng hồ sơ gốc riêng biệt. Khi nạp/import hồ sơ bệnh nhân trùng với hồ sơ gốc sẽ tự động liên kết (`linkMaster`), nếu không trùng thì `linkMaster = null`.
+        Mỗi bệnh nhân có một hồ sơ gốc duy nhất. Khi có hồ sơ mới trùng với hồ sơ gốc, hệ thống tự liên kết vào hồ sơ gốc đó; nếu không trùng thì hồ sơ đứng riêng.
       </p>
     </div>
     @if (canWrite) {
@@ -20,7 +20,7 @@
         type="text"
         [(ngModel)]="keyword"
         (keyup.enter)="onSearch()"
-        placeholder="Tìm theo mã MPI, họ tên, số giấy tờ, SĐT..."
+        placeholder="Tìm theo mã hồ sơ gốc, họ tên, số giấy tờ, SĐT..."
         class="search-input" />
     </div>
 
@@ -38,13 +38,13 @@
     @if (isLoading()) {
       <div class="state-box">Đang tải danh sách hồ sơ gốc...</div>
     } @else if (masters().length === 0) {
-      <div class="state-box">Chưa có hồ sơ gốc nào trong bảng `patient_masters`. Bấm "+ Thêm hồ sơ gốc" để tạo mới.</div>
+      <div class="state-box">Chưa có hồ sơ gốc nào. Bấm "+ Thêm hồ sơ gốc" để tạo mới.</div>
     } @else {
       <div class="table-wrap">
         <table class="data-table">
           <thead>
             <tr>
-              <th>Mã MPI</th>
+              <th>Mã hồ sơ gốc</th>
               <th>Họ và tên</th>
               <th>Ngày sinh</th>
               <th>Giấy tờ</th>
@@ -111,7 +111,7 @@
       <div class="modal-header">
         <div>
           <h3 class="modal-title">Thêm Hồ sơ gốc mới</h3>
-          <p class="modal-subtitle">Tạo bản ghi trong bảng `patient_masters`</p>
+          <p class="modal-subtitle">Tạo hồ sơ gốc mới cho bệnh nhân</p>
         </div>
         <button type="button" class="btn-close" (click)="closeCreateModal()">
           <span class="material-symbols-outlined">close</span>
@@ -144,8 +144,8 @@
             <label class="info-label">Loại giấy tờ</label>
             <select [(ngModel)]="newMaster.idType" class="filter-select" style="width:100%;">
               <option value="CCCD">CCCD</option>
-              <option value="PASSPORT">PASSPORT</option>
-              <option value="BHYT">BHYT</option>
+              <option value="PASSPORT">Hộ chiếu</option>
+              <option value="BHYT">Thẻ BHYT</option>
             </select>
           </div>
           <div>

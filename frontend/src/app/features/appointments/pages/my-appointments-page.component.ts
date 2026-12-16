@@ -161,7 +161,8 @@ export class MyAppointmentsPageComponent implements OnInit {
 
   canCancel(a: AppointmentView): boolean {
     const accountId = this.currentIdentity().accountId;
-    return a.status === 'CONFIRMED' && accountId !== null && a.bookedByAccountId === accountId;
+    return a.status === 'CONFIRMED' && accountId !== null && a.bookedByAccountId === accountId
+      && new Date(a.startTime).getTime() > Date.now();
   }
 
   openCancel(a: AppointmentView): void {
