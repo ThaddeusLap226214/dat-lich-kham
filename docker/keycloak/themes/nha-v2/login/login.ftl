@@ -52,10 +52,10 @@
         <div id="nha-demo">
             <p class="nha-demo-title">Tài khoản dùng thử (bấm để điền sẵn)</p>
             <div class="nha-demo-list">
-                <button type="button" class="nha-demo-btn" data-u="benhnhan"><strong>Bệnh nhân</strong><span>benhnhan</span></button>
-                <button type="button" class="nha-demo-btn" data-u="letan"><strong>Lễ tân</strong><span>letan</span></button>
-                <button type="button" class="nha-demo-btn" data-u="bs.an"><strong>Bác sĩ</strong><span>bs.an</span></button>
-                <button type="button" class="nha-demo-btn" data-u="admin"><strong>Quản trị</strong><span>admin</span></button>
+                <button type="button" class="nha-demo-btn" data-u="benhnhan" data-p="Hoa.Le#2026"><strong>Bệnh nhân</strong><span>benhnhan</span></button>
+                <button type="button" class="nha-demo-btn" data-u="letan" data-p="Le.Tan#2026"><strong>Lễ tân</strong><span>letan</span></button>
+                <button type="button" class="nha-demo-btn" data-u="bs.an" data-p="Bs.An#2026"><strong>Bác sĩ</strong><span>bs.an</span></button>
+                <button type="button" class="nha-demo-btn" data-u="admin" data-p="Quan.Tri#2026"><strong>Quản trị</strong><span>admin</span></button>
             </div>
         </div>
         <script>
@@ -63,7 +63,7 @@
                 b.addEventListener('click', function () {
                     var u = document.getElementById('username');
                     var p = document.getElementById('password');
-                    if (u && p) { u.value = b.dataset.u; p.value = '123456'; p.focus(); }
+                    if (u && p) { u.value = b.dataset.u; p.value = b.dataset.p; p.focus(); }
                 });
             });
         </script>

@@ -30,7 +30,7 @@ cd D:\SOA\dat-lich-kham
 docker compose up -d --build
 ```
 
-Chờ `docker compose ps` báo đủ 12 container `healthy` (lần đầu khoảng 2,5 phút cộng thời gian tải image), rồi mở **http://localhost:4200**. Tài khoản mẫu: `admin`, `letan`, `bs.an`, `bs.binh`, `benhnhan` (đủ 11 tài khoản ở `docs/02-co-so-du-lieu.md` mục 5) — mật khẩu `123456`. Hướng dẫn đầy đủ: [docs/00-bat-dau-tu-day.md](docs/00-bat-dau-tu-day.md).
+Chờ `docker compose ps` báo đủ 12 container `healthy` (lần đầu khoảng 2,5 phút cộng thời gian tải image), rồi mở **http://localhost:4200**. Tài khoản mẫu: `admin`, `letan`, `bs.an`, `bs.binh`, `benhnhan` (đủ 11 tài khoản và mật khẩu ở `docs/02-co-so-du-lieu.md` mục 5). Hướng dẫn đầy đủ: [docs/00-bat-dau-tu-day.md](docs/00-bat-dau-tu-day.md).
 
 Trên Windows có thể bấm đúp thay cho gõ lệnh:
 

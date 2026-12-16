@@ -401,18 +401,21 @@ Các file `data.sql` dùng `INSERT IGNORE` với **mã cố định**, nên kh�
 
 Mỗi bảng sinh ra khi thao tác có ít nhất 10 dòng; bảng danh mục giữ số dòng cũ. Các con số dùng trong *Xong khi* và kịch bản (mục 8) không đổi: tài khoản 5 có 4 lịch (1, 6, 7, 13), 7 lịch `CONFIRMED`, 2 cặp `PENDING`, bác sĩ 1 thứ Hai tuần tới có 21 slot (08:10, 08:30, 13:30 bận).
 
-**Tài khoản** (mật khẩu chung `123456`)
+**Tài khoản** (chỉ là dữ liệu demo; mật khẩu thỏa chính sách: 8 ký tự trở lên, có chữ hoa, chữ thường, số, ký tự đặc biệt)
 
-| id | username | Vai trò | Ghi chú |
-|---|---|---|---|
-| 1 | `admin` | ADMIN | |
-| 2 | `letan` | RECEPTIONIST | |
-| 3 | `bs.an` | DOCTOR | `doctor_id = 1` |
-| 4 | `bs.binh` | DOCTOR | `doctor_id = 2` |
-| 5 | `benhnhan` | PATIENT | Quản lý hồ sơ 1, 2 |
-| 6 – 9 | `bs.cuong`, `bs.dung`, `bs.em`, `bs.giang` | DOCTOR | `doctor_id` = 3, 4, 5, 6 |
-| 10 | `nam.tran` | PATIENT | Quản lý hồ sơ 4, 5 |
-| 11 | `lan.pham` | PATIENT | Quản lý hồ sơ 6 |
+| id | username | Vai trò | Mật khẩu (demo) | Ghi chú |
+|---|---|---|---|---|
+| 1 | `admin` | ADMIN | `Quan.Tri#2026` | |
+| 2 | `letan` | RECEPTIONIST | `Le.Tan#2026` | |
+| 3 | `bs.an` | DOCTOR | `Bs.An#2026` | `doctor_id = 1` |
+| 4 | `bs.binh` | DOCTOR | `Bs.Binh#2026` | `doctor_id = 2` |
+| 5 | `benhnhan` | PATIENT | `Hoa.Le#2026` | Quản lý hồ sơ 1, 2 |
+| 6 | `bs.cuong` | DOCTOR | `Bs.Cuong#2026` | `doctor_id = 3` |
+| 7 | `bs.dung` | DOCTOR | `Bs.Dung#2026` | `doctor_id = 4` |
+| 8 | `bs.em` | DOCTOR | `Bs.Em#2026` | `doctor_id = 5` |
+| 9 | `bs.giang` | DOCTOR | `Bs.Giang#2026` | `doctor_id = 6` |
+| 10 | `nam.tran` | PATIENT | `Nam.Tran#2026` | Quản lý hồ sơ 4, 5 |
+| 11 | `lan.pham` | PATIENT | `Lan.Pham#2026` | Quản lý hồ sơ 6 |
 
 **Bác sĩ và lịch làm việc**
 

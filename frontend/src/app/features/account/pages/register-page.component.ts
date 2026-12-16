@@ -6,6 +6,8 @@ import { ApiErrorService } from '../../../shared/ui/api-error.service';
 import { Account } from '../models/account.model';
 import { AccountService } from '../services/account.service';
 
+const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$/;
+
 function samePassword(group: AbstractControl): ValidationErrors | null {
   return group.get('password')?.value === group.get('confirmPassword')?.value ? null : { mismatch: true };
 }
@@ -51,13 +53,13 @@ function samePassword(group: AbstractControl): ValidationErrors | null {
             }
           </div>
           <div class="ui-field">
-            <label class="ui-label" for="email">Email</label>
+            <label class="ui-label is-required" for="email">Email</label>
             <input id="email" class="ui-input" type="email" formControlName="email" autocomplete="email"
                    [class.is-invalid]="invalid('email') || fieldError() === 'email'">
             @if (fieldError() === 'email') {
               <span class="ui-field-error">Email đã được dùng cho tài khoản khác</span>
             } @else if (invalid('email')) {
-              <span class="ui-field-error">Email chưa đúng định dạng</span>
+              <span class="ui-field-error">Vui lòng nhập email đúng định dạng</span>
             } @else {
               <span class="ui-hint">Dùng để nhận thư nhắc lịch khám</span>
             }
@@ -73,10 +75,11 @@ function samePassword(group: AbstractControl): ValidationErrors | null {
           <div class="ui-field">
             <label class="ui-label is-required" for="password">Mật khẩu</label>
             <input id="password" class="ui-input" type="password" formControlName="password" autocomplete="new-password"
-                   [class.is-invalid]="invalid('password')">
-            @if (invalid('password')) {
-              <span class="ui-field-error">Ít nhất 6 ký tự</span>
+                   [class.is-invalid]="invalid('password') || fieldError() === 'password'">
+            @if (invalid('password') || fieldError() === 'password') {
+              <span class="ui-field-error">Mật khẩu chưa đủ mạnh, xem yêu cầu bên dưới</span>
             }
+            <span class="ui-hint">Ít nhất 8 ký tự, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt (ví dụ <code>Hoa.Le#2026</code>); không trùng tên đăng nhập hoặc email</span>
           </div>
           <div class="ui-field">
             <label class="ui-label is-required" for="confirmPassword">Nhập lại mật khẩu</label>
@@ -114,15 +117,15 @@ export class RegisterPageComponent {
   readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(50), Validators.pattern(/^[a-zA-Z0-9._-]+$/)]],
     fullName: ['', [Validators.required, Validators.maxLength(255)]],
-    email: ['', [Validators.email]],
+    email: ['', [Validators.required, Validators.email]],
     phone: ['', [Validators.pattern(/^0\d{9}$/)]],
-    password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(72)]],
+    password: ['', [Validators.required, Validators.pattern(STRONG_PASSWORD)]],
     confirmPassword: ['', [Validators.required]]
   }, { validators: samePassword });
 
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
-  readonly fieldError = signal<'username' | 'email' | null>(null);
+  readonly fieldError = signal<'username' | 'email' | 'password' | null>(null);
   readonly created = signal<Account | null>(null);
 
   login(event: Event): void {
@@ -153,7 +156,7 @@ export class RegisterPageComponent {
       username: v.username.trim(),
       password: v.password,
       fullName: v.fullName.trim(),
-      email: v.email.trim() || null,
+      email: v.email.trim(),
       phone: v.phone.trim() || null
     }).subscribe({
       next: account => {
@@ -166,6 +169,9 @@ export class RegisterPageComponent {
           this.fieldError.set('username');
         } else if (this.apiError.is(err, 'EMAIL_TAKEN')) {
           this.fieldError.set('email');
+        } else if (this.apiError.is(err, 'WEAK_PASSWORD')) {
+          this.fieldError.set('password');
+          this.error.set(this.apiError.parse(err).message);
         } else {
           this.error.set(this.apiError.parse(err).message);
         }

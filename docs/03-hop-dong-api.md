@@ -206,6 +206,7 @@ Cột "Quyền": ai được gọi. `Khách` = không cần đăng nhập. Servi
 `AccountResponse` = {id, username, fullName, email, phone, role, doctorId, enabled}.
 
 - `username` chỉ gồm chữ không dấu, số, `.`, `_`, `-`; Auth đổi về chữ thường (Keycloak cũng vậy).
+- Mật khẩu (đăng ký, tạo tài khoản nhân viên) phải thỏa chính sách của realm: 8 ký tự trở lên, có chữ hoa, chữ thường, chữ số, ký tự đặc biệt, không trùng tên đăng nhập / email. Auth chỉ kiểm độ dài tối thiểu 8; Keycloak từ chối thì Auth bù trừ (xóa dòng `accounts` vừa tạo) và trả 400 `WEAK_PASSWORD` kèm thông điệp tiếng Việt nêu các yêu cầu. Email là bắt buộc khi đăng ký (400 nếu thiếu).
 - Lỗi chung của các API tạo / khóa khi Keycloak có vấn đề: 503 `KEYCLOAK_UNAVAILABLE` (Keycloak tắt hoặc quá 3 giây), 502 `KEYCLOAK_ERROR` (Keycloak từ chối). Khi lỗi, Auth **bù trừ**: dòng `accounts` vừa ghi bị xóa, người dùng Keycloak vừa tạo bị xóa — không còn tài khoản "nửa vời".
 - Đổi vai trò, đặt lại mật khẩu: làm trên trang quản trị Keycloak (`http://localhost:8180/admin`), không có API (CS34). Tài khoản bác sĩ chọn bác sĩ có sẵn; Auth không gọi Provider kiểm `doctorId` (CS33).
 

@@ -3,6 +3,12 @@
   "displayName": "Đặt lịch khám",
   "enabled": true,
   "sslRequired": "none",
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "passwordPolicy": "length(8) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1) and notUsername and notEmail",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
@@ -121,7 +127,7 @@
       "firstName": "Quản trị viên",
       "attributes": { "accountId": ["1"], "role": ["ADMIN"] },
       "realmRoles": ["ADMIN"],
-      "credentials": [{ "type": "password", "value": "123456", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "Quan.Tri#2026", "temporary": false }]
     },
     {
       "id": "00000000-0000-4000-8000-000000000002",
@@ -132,7 +138,7 @@
       "firstName": "Nguyễn Thị Lễ Tân",
       "attributes": { "accountId": ["2"], "role": ["RECEPTIONIST"] },
       "realmRoles": ["RECEPTIONIST"],
-      "credentials": [{ "type": "password", "value": "123456", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "Le.Tan#2026", "temporary": false }]
     },
     {
       "id": "00000000-0000-4000-8000-000000000003",
@@ -143,7 +149,7 @@
       "firstName": "Nguyễn Văn An",
       "attributes": { "accountId": ["3"], "role": ["DOCTOR"], "doctorId": ["1"] },
       "realmRoles": ["DOCTOR"],
-      "credentials": [{ "type": "password", "value": "123456", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "Bs.An#2026", "temporary": false }]
     },
     {
       "id": "00000000-0000-4000-8000-000000000004",
@@ -154,7 +160,7 @@
       "firstName": "Trần Thị Bình",
       "attributes": { "accountId": ["4"], "role": ["DOCTOR"], "doctorId": ["2"] },
       "realmRoles": ["DOCTOR"],
-      "credentials": [{ "type": "password", "value": "123456", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "Bs.Binh#2026", "temporary": false }]
     },
     {
       "id": "00000000-0000-4000-8000-000000000005",
@@ -165,7 +171,7 @@
       "firstName": "Lê Thị Hoa",
       "attributes": { "accountId": ["5"], "role": ["PATIENT"] },
       "realmRoles": ["PATIENT"],
-      "credentials": [{ "type": "password", "value": "123456", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "Hoa.Le#2026", "temporary": false }]
     },
     {
       "id": "00000000-0000-4000-8000-000000000006",
@@ -176,7 +182,7 @@
       "firstName": "Lê Minh Cường",
       "attributes": { "accountId": ["6"], "role": ["DOCTOR"], "doctorId": ["3"] },
       "realmRoles": ["DOCTOR"],
-      "credentials": [{ "type": "password", "value": "123456", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "Bs.Cuong#2026", "temporary": false }]
     },
     {
       "id": "00000000-0000-4000-8000-000000000007",
@@ -187,7 +193,7 @@
       "firstName": "Phạm Thu Dung",
       "attributes": { "accountId": ["7"], "role": ["DOCTOR"], "doctorId": ["4"] },
       "realmRoles": ["DOCTOR"],
-      "credentials": [{ "type": "password", "value": "123456", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "Bs.Dung#2026", "temporary": false }]
     },
     {
       "id": "00000000-0000-4000-8000-000000000008",
@@ -198,7 +204,7 @@
       "firstName": "Hoàng Văn Em",
       "attributes": { "accountId": ["8"], "role": ["DOCTOR"], "doctorId": ["5"] },
       "realmRoles": ["DOCTOR"],
-      "credentials": [{ "type": "password", "value": "123456", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "Bs.Em#2026", "temporary": false }]
     },
     {
       "id": "00000000-0000-4000-8000-000000000009",
@@ -209,7 +215,7 @@
       "firstName": "Võ Thị Giang",
       "attributes": { "accountId": ["9"], "role": ["DOCTOR"], "doctorId": ["6"] },
       "realmRoles": ["DOCTOR"],
-      "credentials": [{ "type": "password", "value": "123456", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "Bs.Giang#2026", "temporary": false }]
     },
     {
       "id": "00000000-0000-4000-8000-000000000010",
@@ -220,7 +226,7 @@
       "firstName": "Trần Văn Nam",
       "attributes": { "accountId": ["10"], "role": ["PATIENT"] },
       "realmRoles": ["PATIENT"],
-      "credentials": [{ "type": "password", "value": "123456", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "Nam.Tran#2026", "temporary": false }]
     },
     {
       "id": "00000000-0000-4000-8000-000000000011",
@@ -231,7 +237,7 @@
       "firstName": "Phạm Thị Lan",
       "attributes": { "accountId": ["11"], "role": ["PATIENT"] },
       "realmRoles": ["PATIENT"],
-      "credentials": [{ "type": "password", "value": "123456", "temporary": false }]
+      "credentials": [{ "type": "password", "value": "Lan.Pham#2026", "temporary": false }]
     },
     {
       "username": "service-account-auth-service",
