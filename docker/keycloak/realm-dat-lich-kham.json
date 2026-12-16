@@ -6,12 +6,14 @@
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
-  "resetPasswordAllowed": false,
+  "resetPasswordAllowed": true,
+  "loginTheme": "nha-v2",
+  "smtpServer": {"host": "mailpit", "port": "1025", "from": "no-reply@nha-v2.local", "fromDisplayName": "NHA V2", "auth": "", "ssl": "", "starttls": ""},
   "editUsernameAllowed": false,
   "accessTokenLifespan": 1800,
   "ssoSessionIdleTimeout": 28800,
   "internationalizationEnabled": true,
-  "supportedLocales": ["vi", "en"],
+  "supportedLocales": ["vi"],
   "defaultLocale": "vi",
   "roles": {
     "realm": [
