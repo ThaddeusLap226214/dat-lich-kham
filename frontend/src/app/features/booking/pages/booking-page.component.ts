@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BookingService } from '../services/booking.service';
 import { Specialty, Doctor, Slot, AppointmentResponse } from '../models/booking.model';
 import { Patient } from '../../patient/models/patient.model';
@@ -22,6 +22,8 @@ export class BookingPageComponent implements OnInit, OnDestroy {
   private readonly identityService = inject(IdentityService);
   private readonly apiError = inject(ApiErrorService);
   private readonly toast = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
+  private pendingStart: string | null = null;
 
   readonly currentIdentity = this.identityService.identity;
 
@@ -58,6 +60,16 @@ export class BookingPageComponent implements OnInit, OnDestroy {
     tomorrow.setDate(tomorrow.getDate() + 1);
     this.selectedDate = this.formatDate(tomorrow);
 
+    const q = this.route.snapshot.queryParamMap;
+    const doctorId = Number(q.get('doctorId'));
+    if (doctorId > 0) {
+      this.selectedDoctorId = doctorId;
+      this.pendingStart = q.get('start');
+      if (q.get('date')) {
+        this.selectedDate = q.get('date') as string;
+      }
+    }
+
     this.loadSpecialties();
     this.loadDoctors();
     this.loadPatients();
@@ -89,6 +101,8 @@ export class BookingPageComponent implements OnInit, OnDestroy {
         this.loadingDoctors = false;
         if (this.doctors.length > 0 && !this.selectedDoctorId) {
           this.selectedDoctorId = this.doctors[0].id;
+          this.loadSlots();
+        } else if (this.pendingStart && !this.slots.length && !this.loadingSlots) {
           this.loadSlots();
         }
       },
@@ -126,6 +140,15 @@ export class BookingPageComponent implements OnInit, OnDestroy {
       next: (data) => {
         this.slots = data;
         this.loadingSlots = false;
+        if (this.pendingStart) {
+          const wanted = this.slots.find(s => s.startTime === this.pendingStart && s.available);
+          if (wanted) {
+            this.selectedSlot = wanted;
+          } else {
+            this.toast.warning('Giờ đã chọn không còn trống', 'Bạn vui lòng chọn một giờ khác.');
+          }
+          this.pendingStart = null;
+        }
         // Nếu slot đang chọn đã bị chiếm, hủy chọn
         if (this.selectedSlot) {
           const match = this.slots.find(s => s.startTime === this.selectedSlot?.startTime);

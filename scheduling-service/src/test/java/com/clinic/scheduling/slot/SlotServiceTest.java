@@ -116,6 +116,17 @@ class SlotServiceTest {
     }
 
     @Test
+    void khachKhongVaiTro_nhuBenhNhan_CS06() {
+        LocalDateTime start = LocalDateTime.now().plusMinutes(60).truncatedTo(ChronoUnit.MINUTES);
+        LocalDateTime end = start.plusMinutes(40);
+        assumeTrue(start.toLocalDate().equals(end.toLocalDate()), "ca thử không được vắt qua nửa đêm");
+        givenShift(start.toLocalDate(), start.toLocalTime(), end.toLocalTime());
+        givenOccupied();
+
+        assertThat(slotService.findSlots(1L, start.toLocalDate(), null)).hasSize(2).noneMatch(SlotResponse::available);
+    }
+
+    @Test
     void slotDaQua_KhongTrong() {
         LocalDate yesterday = LocalDate.now().minusDays(1);
         givenShift(yesterday, LocalTime.of(7, 30), LocalTime.of(8, 30));

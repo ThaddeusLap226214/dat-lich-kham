@@ -19,6 +19,7 @@ public final class PublicPaths {
         entry(HttpMethod.POST, "/api/v1/auth/register"),
         entry(HttpMethod.GET, "/api/v1/specialties/**"),
         entry(HttpMethod.GET, "/api/v1/doctors/**"),
+        entry(HttpMethod.GET, "/api/v1/slots"),
         entry(HttpMethod.GET, "/actuator/health/**")
     );
 
