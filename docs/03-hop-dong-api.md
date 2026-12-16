@@ -206,6 +206,7 @@ Cột "Quyền": ai được gọi. `Khách` = không cần đăng nhập. Servi
 `AccountResponse` = {id, username, fullName, email, phone, role, doctorId, enabled}.
 
 - `username` chỉ gồm chữ không dấu, số, `.`, `_`, `-`; Auth đổi về chữ thường (Keycloak cũng vậy).
+- Mật khẩu (đăng ký, tạo tài khoản nhân viên) phải thỏa chính sách của realm: 8 ký tự trở lên, có chữ hoa, chữ thường, chữ số, ký tự đặc biệt, không trùng tên đăng nhập / email. Auth chỉ kiểm độ dài tối thiểu 8; Keycloak từ chối thì Auth bù trừ (xóa dòng `accounts` vừa tạo) và trả 400 `WEAK_PASSWORD` kèm thông điệp tiếng Việt nêu các yêu cầu. Email là bắt buộc khi đăng ký (400 nếu thiếu).
 - Lỗi chung của các API tạo / khóa khi Keycloak có vấn đề: 503 `KEYCLOAK_UNAVAILABLE` (Keycloak tắt hoặc quá 3 giây), 502 `KEYCLOAK_ERROR` (Keycloak từ chối). Khi lỗi, Auth **bù trừ**: dòng `accounts` vừa ghi bị xóa, người dùng Keycloak vừa tạo bị xóa — không còn tài khoản "nửa vời".
 - Đổi vai trò, đặt lại mật khẩu: làm trên trang quản trị Keycloak (`http://localhost:8180/admin`), không có API (CS34). Tài khoản bác sĩ chọn bác sĩ có sẵn; Auth không gọi Provider kiểm `doctorId` (CS33).
 
@@ -241,6 +242,11 @@ Cột "Quyền": ai được gọi. `Khách` = không cần đăng nhập. Servi
 | `POST /api/v1/patients/{id}/identity` | RECEPTIONIST **(GW)** | `AddIdentityRequest` {idType, idNumber} | `PatientResponse` — tình huống 4: thành ACTIVE; tình huống 5: vẫn TEMPORARY và có cặp mới trong hàng chờ | 409 `NOT_TEMPORARY` |
 | `POST /api/v1/patients/{id}/unmerge` | RECEPTIONIST **(GW)** | `ReviewNoteRequest` {note} | `MergeHistoryResponse`; cặp tương ứng trong hàng chờ chuyển `NOT_DUPLICATE`, `review_note` = ghi chú lần tách (CS24) | 409 `NOT_MERGED` |
 | `GET /api/v1/patients/{id}/merge-history` | RECEPTIONIST **(GW)** | — | `MergeHistoryResponse[]` | |
+| `POST /api/v1/patients/import-csv` | RECEPTIONIST **(GW)** | `multipart/form-data`, trường `file` (CSV, cột bắt buộc `fullName`, `dateOfBirth`, `gender`) | `CsvImportResultResponse` {tổng số dòng, số `CREATED_ACTIVE` / `CREATED_TEMPORARY` / `REUSED_EXISTING`, số dòng vào hàng chờ, số dòng lỗi, kết quả từng dòng}. Mỗi dòng đi đúng luồng `POST /api/v1/patients`; nạp lại cùng file thì các dòng có giấy tờ ra `REUSED_EXISTING` | 400 `EMPTY_FILE`, `INVALID_CSV`, `MISSING_HEADERS` |
+| `GET /api/v1/patients/masters?keyword=&status=&page=&size=` | RECEPTIONIST, DOCTOR **(GW)** | — | `PageResponse<MasterPatientResponse>` (kèm số hồ sơ liên kết) | |
+| `GET /api/v1/patients/masters/{id}` | RECEPTIONIST, DOCTOR **(GW)** | — | `MasterPatientDetailResponse` {hồ sơ gốc, các hồ sơ liên kết, lịch sử} | 404 |
+| `POST /api/v1/patients/masters` · `PUT /api/v1/patients/masters/{id}` | RECEPTIONIST **(GW)** | `PatientRequest` | `MasterPatientResponse` | 400 `INVALID_ID_NUMBER`, 404 |
+| `POST /api/v1/patients/{id}/unlink-master` | RECEPTIONIST **(GW)** | — | `PatientResponse` (`linkMasterId` = null) | 404 |
 | `GET /api/v1/duplicate-candidates?status=PENDING&page=&size=` | RECEPTIONIST **(GW)** | — | `PageResponse<DuplicateCandidateResponse>` (kèm đủ 2 hồ sơ để so sánh) | |
 | `GET /api/v1/duplicate-candidates/count?status=PENDING` | RECEPTIONIST **(GW)** | — | `{"count": 3}` | |
 | `POST /api/v1/duplicate-candidates/{id}/merge` | RECEPTIONIST **(GW)** | `MergeRequest` {keepPatientId, note} — `keepPatientId` là hồ sơ giữ lại | `MergeHistoryResponse` + phát sự kiện `PATIENT_MERGED` | 409 `CANDIDATE_ALREADY_REVIEWED`, 400 `KEEP_PATIENT_NOT_IN_PAIR` |
@@ -254,7 +260,8 @@ Cột "Quyền": ai được gọi. `Khách` = không cần đăng nhập. Servi
 | Phương thức & đường dẫn | Quyền | Gửi lên | Trả về | Lỗi riêng |
 |---|---|---|---|---|
 | `GET /api/v1/slots?doctorId=1&date=2026-10-05` | Đã đăng nhập | — | `SlotResponse[]` {startTime, endTime, roomId, workScheduleId, available} — đủ mọi slot trong ngày, `available = false` nếu đã có người giữ/đặt hoặc đã qua giờ | 503 nếu Provider không phản hồi |
-| `POST /api/v1/appointments/hold` | PATIENT, RECEPTIONIST **(GW)** | `HoldRequest` {doctorId, patientId, startTime, reason} | 201 `AppointmentResponse` (status = HELD, holdExpiresAt) | **409 `SLOT_ALREADY_HELD`**, 409 `PATIENT_TIME_CONFLICT`, 400 `SLOT_NOT_IN_SCHEDULE`; 409 `TOO_MANY_HOLDS` (tài khoản đang giữ 3 chỗ, CS03); 409 `TOO_MANY_APPOINTMENTS` (hồ sơ có 5 lịch sắp tới, CS04); 400 `TOO_FAR_IN_ADVANCE` (quá 30 ngày, CS05); 400 `TOO_LATE_TO_BOOK` (bệnh nhân đặt khi còn dưới 2 giờ, CS06) |
+| `POST /api/v1/appointments/hold` | PATIENT, RECEPTIONIST **(GW)** | `HoldRequest` {doctorId, patientId, startTime, reason} | 201 `AppointmentResponse` (status = HELD, holdExpiresAt) | **409 `SLOT_ALREADY_HELD`**, 409 `PATIENT_TIME_CONFLICT`, 400 `SLOT_NOT_IN_SCHEDULE`; 409 `TOO_MANY_HOLDS` (tài khoản đang giữ 3 chỗ, CS03); 409 `TOO_MANY_APPOINTMENTS` (hồ sơ có 5 lịch sắp tới, CS04); 400 `TOO_FAR_IN_ADVANCE` (quá 30 ngày, CS05); 400 `TOO_LATE_TO_BOOK` (bệnh nhân đặt khi còn dưới 2 giờ, CS06); **403 `PATIENT_NOT_OWNED`** (PATIENT gửi `patientId` không thuộc tài khoản mình — **do Gateway kiểm**, xem [B6](#b6-api-gateway--api-gateway8080-api-composition)); 503 nếu Gateway không hỏi được Patient |
+| `PATCH /api/v1/appointments/{id}` | PATIENT, RECEPTIONIST **(GW)**; chỉ người đã giữ chỗ | `UpdateHeldRequest` {patientId?, reason?} | `AppointmentResponse` (vẫn HELD); sửa hồ sơ/lý do khi đang giữ chỗ, hồ sơ mới áp lại CS04 và chống chồng giờ | 409 `HOLD_EXPIRED`, 409 `INVALID_STATUS`, 409 `TOO_MANY_APPOINTMENTS`, 409 `PATIENT_TIME_CONFLICT`, 403; **403 `PATIENT_NOT_OWNED`** khi PATIENT đổi sang hồ sơ không thuộc tài khoản mình (Gateway kiểm; không có `patientId` trong body thì không kiểm); 503 nếu Gateway không hỏi được Patient |
 | `POST /api/v1/appointments/{id}/confirm` | Người đã giữ chỗ | — | `AppointmentResponse` (CONFIRMED); **phát sự kiện** `APPOINTMENT_CONFIRMED` ([A7](#a7-sự-kiện-qua-rabbitmq)) | 409 `HOLD_EXPIRED`, 409 `INVALID_STATUS`, 403 |
 | `POST /api/v1/appointments/{id}/cancel` | Người đặt, RECEPTIONIST; **bác sĩ không được hủy** (CS08) | `CancelRequest` {reason} | `AppointmentResponse` (CANCELLED); **phát sự kiện** `APPOINTMENT_CANCELLED` ([A7](#a7-sự-kiện-qua-rabbitmq)) | 409 `TOO_LATE_TO_CANCEL` (chỉ áp cho PATIENT: hủy khi còn dưới `scheduling.cancel-before-hours` = 2 giờ; đúng 2 giờ vẫn hủy được; lễ tân hủy được tới giờ bắt đầu, CS07), 409 `INVALID_STATUS`, 403 |
 | `POST /api/v1/appointments/{id}/complete` | DOCTOR (lịch của mình), RECEPTIONIST | — | `AppointmentResponse` (COMPLETED) | 403, 409 `INVALID_STATUS`, 409 `TOO_EARLY_TO_COMPLETE` (trước giờ bắt đầu, CS09) |
@@ -300,6 +307,8 @@ SchedulingClient.findConfirmedBetween(now, now + 24h)
 |---|---|---|
 | `GET /api/v1/composite/my-appointments` | Đã đăng nhập | `AppointmentView[]` |
 | `GET /api/v1/composite/doctor-agenda?doctorId=1&date=2026-10-05` | DOCTOR (chỉ `doctorId` của mình), RECEPTIONIST | `AppointmentView[]` |
+
+**Kiểm quyền sở hữu hồ sơ ở Gateway** (bộ lọc `PatientOwnershipFilter`): với `POST /api/v1/appointments/hold` và `PATCH /api/v1/appointments/{id}` do **PATIENT** gọi, nếu body có `patientId`, Gateway gọi Patient `GET /api/v1/patients/mine` (chuyển tiếp `X-User-Id`, Circuit Breaker `patient-ownership`) rồi chỉ chuyển lệnh xuống Scheduling khi `patientId` nằm trong danh sách đó; không thuộc thì trả 403 `PATIENT_NOT_OWNED`, Patient lỗi hoặc không phản hồi thì trả 503 (không cho qua). RECEPTIONIST đặt hộ mọi hồ sơ nên không bị kiểm. Scheduling không gọi Patient (giữ quyết định kiến trúc: Scheduling chỉ gọi Provider).
 
 ```json
 {

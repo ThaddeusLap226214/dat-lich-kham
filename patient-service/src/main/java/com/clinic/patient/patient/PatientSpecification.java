@@ -15,8 +15,22 @@ public final class PatientSpecification {
 
     // Một ô tìm kiếm khớp họ tên (có dấu hoặc không dấu), số giấy tờ hoặc số điện thoại
     public static Specification<Patient> search(String keyword, PatientStatus status) {
+        return searchInternal(keyword, status, false);
+    }
+
+    // Chỉ lấy hồ sơ gốc (chưa bị gộp vào hồ sơ khác)
+    public static Specification<Patient> searchMasters(String keyword, PatientStatus status) {
+        return searchInternal(keyword, status, true);
+    }
+
+    private static Specification<Patient> searchInternal(String keyword, PatientStatus status, boolean mastersOnly) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+
+            if (mastersOnly) {
+                predicates.add(cb.isNull(root.get("mergedIntoId")));
+                predicates.add(cb.notEqual(root.get("status"), PatientStatus.MERGED));
+            }
 
             if (keyword != null && !keyword.isBlank()) {
                 String text = "%" + keyword.trim().toLowerCase(Locale.ROOT) + "%";

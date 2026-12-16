@@ -102,6 +102,10 @@ export class BookingService {
     return this.http.post<AppointmentResponse>(`${this.apiUrl}/appointments/hold`, request);
   }
 
+  updateHeld(id: number, body: { patientId?: number; reason?: string }): Observable<AppointmentResponse> {
+    return this.http.patch<AppointmentResponse>(`${this.apiUrl}/appointments/${id}`, body);
+  }
+
   confirm(id: number): Observable<AppointmentResponse> {
     return this.http.post<AppointmentResponse>(`${this.apiUrl}/appointments/${id}/confirm`, {});
   }

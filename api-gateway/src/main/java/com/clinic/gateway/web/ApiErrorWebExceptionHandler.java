@@ -46,7 +46,8 @@ public class ApiErrorWebExceptionHandler implements WebExceptionHandler {
         if (status.is5xxServerError() && status != HttpStatus.NOT_IMPLEMENTED && status != HttpStatus.SERVICE_UNAVAILABLE) {
             log.error("Lỗi không lường trước tại {}", exchange.getRequest().getPath(), ex);
         }
-        ApiError body = ApiError.of(status.value(), code(status), message(status, reason),
+        String code = ex instanceof CodedStatusException coded ? coded.code() : code(status);
+        ApiError body = ApiError.of(status.value(), code, message(status, reason),
             exchange.getRequest().getPath().value());
         return ServerResponse.status(status)
             .contentType(MediaType.APPLICATION_JSON)

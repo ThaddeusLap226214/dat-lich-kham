@@ -180,6 +180,7 @@ erDiagram
     patients ||--o{ duplicate_candidates : "là hồ sơ nghi trùng"
     patients ||--o{ merge_history : "bị gộp / được giữ"
     patients ||--o| patients : "merged_into_id"
+    patient_masters ||--o{ patients : "link_master_id"
     duplicate_candidates ||--o{ merge_history : "dẫn tới"
     patients { BIGINT id PK
         BIGINT owner_account_id "mã tài khoản bên Auth"
@@ -189,7 +190,14 @@ erDiagram
         VARCHAR id_type
         VARCHAR id_number
         VARCHAR status
-        BIGINT merged_into_id FK }
+        BIGINT merged_into_id FK
+        BIGINT link_master_id FK }
+    patient_masters { BIGINT id PK
+        VARCHAR enterprise_id UK "mã MPI-xxxxxxxx"
+        VARCHAR normalized_name
+        DATE date_of_birth
+        VARCHAR id_type
+        VARCHAR id_number }
     duplicate_candidates { BIGINT id PK
         BIGINT patient_id FK
         BIGINT candidate_patient_id FK
@@ -219,6 +227,7 @@ erDiagram
 | `guardian_name`, `guardian_phone`, `guardian_relation` | | | Người giám hộ (trẻ em, người cao tuổi được đặt hộ) |
 | `status` | VARCHAR(10) | ✔ | `TEMPORARY` (tạm) → `ACTIVE` (đang dùng) → `MERGED` (đã gộp) |
 | `merged_into_id` | BIGINT | | Khi `MERGED`: gộp vào hồ sơ nào (khóa ngoại tới chính bảng này) |
+| `link_master_id` | BIGINT | | Hồ sơ gốc (`patient_masters`) mà hồ sơ này thuộc về. `NULL` khi hồ sơ đang nằm trong hàng chờ duyệt trùng; gộp xong thì nhận hồ sơ gốc của hồ sơ được giữ |
 | `version` | BIGINT | ✔ | Khóa lạc quan (`@Version`): hai người cùng sửa, người lưu sau bị báo lỗi thay vì ghi đè |
 | `active_identity` | VARCHAR(40) | | **Cột tự tính, không ánh xạ trong Java** — xem mục 4.1 |
 
@@ -235,6 +244,16 @@ erDiagram
 
 Cặp (`patient_id`, `candidate_patient_id`) là duy nhất → không đưa một cặp vào hàng chờ hai lần.
 
+**`patient_masters`** (hồ sơ gốc — một người một dòng, gom các hồ sơ `patients` của cùng người)
+
+| Cột | Ý nghĩa |
+|---|---|
+| `enterprise_id` | Mã hồ sơ gốc dạng `MPI-xxxxxxxx`, duy nhất |
+| `full_name`, `normalized_name`, `date_of_birth`, `gender`, `phone`, `email`, `address`, `id_type`, `id_number` | Thông tin hành chính chuẩn của người đó |
+| `status` | `ACTIVE` hoặc `MERGED` |
+
+Hồ sơ gốc được tạo khi có hồ sơ `ACTIVE` mới chưa khớp hồ sơ gốc nào (khớp theo giấy tờ, hoặc tên + ngày sinh + SĐT). Bảng này **không thay** quy tắc ở mục 4.1: giấy tờ vẫn chỉ thuộc một hồ sơ `ACTIVE` trong `patients`; import CSV đi đúng luồng tạo hồ sơ thường.
+
 **`merge_history`** (lịch sử gộp / tách)
 
 | Cột | Ý nghĩa |
@@ -243,6 +262,7 @@ Cặp (`patient_id`, `candidate_patient_id`) là duy nhất → không đưa m�
 | `source_patient_id` | Hồ sơ bị gộp (B) |
 | `target_patient_id` | Hồ sơ được giữ lại (A) |
 | `source_previous_status` | Trạng thái của B **trước** khi gộp — để khi tách trả B về đúng trạng thái cũ |
+| `source_previous_link_master_id` | Hồ sơ gốc của B **trước** khi gộp — để khi tách trả B về đúng hồ sơ gốc cũ |
 | `duplicate_candidate_id` | Cặp trong hàng chờ đã dẫn tới lần gộp này |
 | `related_merge_id` | Với `UNMERGE`: trỏ về dòng `MERGE` mà lần tách này hoàn tác |
 | `event_id` | Mã sự kiện (UUID) đã phát qua RabbitMQ — duy nhất |
@@ -381,18 +401,21 @@ Các file `data.sql` dùng `INSERT IGNORE` với **mã cố định**, nên kh�
 
 Mỗi bảng sinh ra khi thao tác có ít nhất 10 dòng; bảng danh mục giữ số dòng cũ. Các con số dùng trong *Xong khi* và kịch bản (mục 8) không đổi: tài khoản 5 có 4 lịch (1, 6, 7, 13), 7 lịch `CONFIRMED`, 2 cặp `PENDING`, bác sĩ 1 thứ Hai tuần tới có 21 slot (08:10, 08:30, 13:30 bận).
 
-**Tài khoản** (mật khẩu chung `123456`)
+**Tài khoản** (chỉ là dữ liệu demo; mật khẩu thỏa chính sách: 8 ký tự trở lên, có chữ hoa, chữ thường, số, ký tự đặc biệt)
 
-| id | username | Vai trò | Ghi chú |
-|---|---|---|---|
-| 1 | `admin` | ADMIN | |
-| 2 | `letan` | RECEPTIONIST | |
-| 3 | `bs.an` | DOCTOR | `doctor_id = 1` |
-| 4 | `bs.binh` | DOCTOR | `doctor_id = 2` |
-| 5 | `benhnhan` | PATIENT | Quản lý hồ sơ 1, 2 |
-| 6 – 9 | `bs.cuong`, `bs.dung`, `bs.em`, `bs.giang` | DOCTOR | `doctor_id` = 3, 4, 5, 6 |
-| 10 | `nam.tran` | PATIENT | Quản lý hồ sơ 4, 5 |
-| 11 | `lan.pham` | PATIENT | Quản lý hồ sơ 6 |
+| id | username | Vai trò | Mật khẩu (demo) | Ghi chú |
+|---|---|---|---|---|
+| 1 | `admin` | ADMIN | `Quan.Tri#2026` | |
+| 2 | `letan` | RECEPTIONIST | `Le.Tan#2026` | |
+| 3 | `bs.an` | DOCTOR | `Bs.An#2026` | `doctor_id = 1` |
+| 4 | `bs.binh` | DOCTOR | `Bs.Binh#2026` | `doctor_id = 2` |
+| 5 | `benhnhan` | PATIENT | `Hoa.Le#2026` | Quản lý hồ sơ 1, 2 |
+| 6 | `bs.cuong` | DOCTOR | `Bs.Cuong#2026` | `doctor_id = 3` |
+| 7 | `bs.dung` | DOCTOR | `Bs.Dung#2026` | `doctor_id = 4` |
+| 8 | `bs.em` | DOCTOR | `Bs.Em#2026` | `doctor_id = 5` |
+| 9 | `bs.giang` | DOCTOR | `Bs.Giang#2026` | `doctor_id = 6` |
+| 10 | `nam.tran` | PATIENT | `Nam.Tran#2026` | Quản lý hồ sơ 4, 5 |
+| 11 | `lan.pham` | PATIENT | `Lan.Pham#2026` | Quản lý hồ sơ 6 |
 
 **Bác sĩ và lịch làm việc**
 

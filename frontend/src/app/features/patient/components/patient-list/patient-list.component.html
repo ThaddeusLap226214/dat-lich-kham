@@ -3,12 +3,21 @@
     <h2 class="page-title">Danh sách Bệnh nhân</h2>
     <p class="page-subtitle">Quản lý và theo dõi hồ sơ bệnh nhân toàn phòng khám</p>
   </div>
-  <button class="btn-primary" (click)="onAddPatient()">
-    <span class="material-symbols-outlined">person_add</span>
-    Thêm bệnh nhân mới
-  </button>
+  <div class="page-header-actions" style="display: flex; gap: 0.75rem; align-items: center;">
+    @if (canWrite) {
+    <button class="btn-export" type="button" (click)="importCsv.emit()">
+      <span class="material-symbols-outlined">upload_file</span>
+      Import CSV
+    </button>
+    <button class="btn-primary" (click)="onAddPatient()">
+      <span class="material-symbols-outlined">person_add</span>
+      Thêm bệnh nhân mới
+    </button>
+    }
+  </div>
 </div>
 
+@if (!loadFailed() && !statsFailed()) {
 <div class="stats-grid">
   <div class="stat-card stat-card-primary">
     <div class="stat-background"></div>
@@ -60,6 +69,8 @@
     </div>
   </div>
 </div>
+
+}
 
 <div class="filter-toolbar">
   <div class="search-box">
@@ -120,6 +131,13 @@
             <span>Đang tải dữ liệu...</span>
           </td>
         </tr>
+        } @else if (loadFailed()) {
+        <tr>
+          <td colspan="8" class="empty-cell">
+            <span class="material-symbols-outlined">error</span>
+            <p>Chưa tải được danh sách bệnh nhân lúc này. Bạn bấm nút làm mới ở trên hoặc thử lại sau ít phút.</p>
+          </td>
+        </tr>
         } @else if (patients().length === 0) {
         <tr>
           <td colspan="8" class="empty-cell">
@@ -172,11 +190,19 @@
           </td>
           <td class="text-right">
             <div class="action-buttons">
+              @if (canWrite && patient.status === TEMPORARY) {
+              <button class="btn-action btn-add-id" (click)="openAddIdentityModal(patient)"
+                title="Bổ sung giấy tờ tùy thân">
+                <span class="material-symbols-outlined">badge</span>
+              </button>
+              }
+              @if (canWrite) {
               <button class="btn-action btn-edit" (click)="onEditPatient(patient)"
                 [disabled]="patient.status === MERGED"
                 [title]="patient.status === MERGED ? 'Hồ sơ đã gộp, sửa trên hồ sơ chính' : 'Sửa'">
                 <span class="material-symbols-outlined">edit</span>
               </button>
+              }
             </div>
           </td>
         </tr>
@@ -189,5 +215,49 @@
   @if (!isLoading() && patients().length > 0) {
   <app-pagination [pageMeta]="pageMeta()" (pageChange)="onPageChange($event)">
   </app-pagination>
+  }
+
+  @if (isAddIdentityModalOpen && selectedPatientForIdentity) {
+  <div class="modal-backdrop active" (click)="closeAddIdentityModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">Bổ sung giấy tờ tùy thân</h3>
+        <button class="btn-close" (click)="closeAddIdentityModal()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Bổ sung giấy tờ cho hồ sơ tạm <strong>#{{ selectedPatientForIdentity.id }} — {{ selectedPatientForIdentity.fullName }}</strong>. Nếu giấy tờ hợp lệ và chưa ai có, hồ sơ sẽ chuyển sang trạng thái <strong>đã xác minh</strong>.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Loại giấy tờ:</label>
+          <select class="form-select" [(ngModel)]="selectedIdType">
+            <option value="CCCD">Căn cước công dân (CCCD)</option>
+            <option value="PASSPORT">Hộ chiếu (Passport)</option>
+            <option value="BHYT">Bảo hiểm y tế (BHYT)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Số giấy tờ:</label>
+          <input
+            type="text"
+            class="form-input"
+            placeholder="Nhập số giấy tờ (CCCD: 12 chữ số)..."
+            [(ngModel)]="identityNumberInput">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeAddIdentityModal()" [disabled]="isSubmittingIdentity">Hủy</button>
+        <button class="btn-primary" (click)="submitAddIdentity()" [disabled]="isSubmittingIdentity">
+          @if (!isSubmittingIdentity) {
+            <span>Lưu giấy tờ</span>
+          } @else {
+            <span>Đang lưu...</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
   }
 </div>

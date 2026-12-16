@@ -90,8 +90,8 @@ public class SlotService {
                 else if (occupiedTimes.contains(slotStartTime)) {
                     available = false;
                 }
-                // 4. CS06: Bệnh nhân (PATIENT) không đặt được khi còn dưới bookBeforeHours (2 giờ)
-                else if ("PATIENT".equals(role) && slotStartTime.isBefore(now.plusHours(bookBeforeHours))) {
+                // 4. CS06: Bệnh nhân (PATIENT) và khách (không có vai trò) không đặt được khi còn dưới bookBeforeHours (2 giờ)
+                else if ((role == null || "PATIENT".equals(role)) && slotStartTime.isBefore(now.plusHours(bookBeforeHours))) {
                     available = false;
                 }
 

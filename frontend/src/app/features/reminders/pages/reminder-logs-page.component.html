@@ -6,7 +6,7 @@
     </div>
     <div class="ui-page-actions">
       <button class="ui-btn ui-btn-outline" (click)="openMailpit()">
-        <span class="material-symbols-outlined">mail</span> Mở Mailpit (8025)
+        <span class="material-symbols-outlined">mail</span> Xem hộp thư thử nghiệm
       </button>
 
       @if (isAdmin()) {
@@ -46,15 +46,15 @@
       <div class="ui-stat-value">{{ totalCount }}</div>
     </div>
     <div class="ui-stat">
-      <div class="ui-stat-label">Đã gửi thành công (SENT)</div>
+      <div class="ui-stat-label">Đã gửi thành công</div>
       <div class="ui-stat-value text-success">{{ sentCount }}</div>
     </div>
     <div class="ui-stat">
-      <div class="ui-stat-label">Bỏ qua / Không email (SKIPPED)</div>
+      <div class="ui-stat-label">Bỏ qua (không có email)</div>
       <div class="ui-stat-value text-warning">{{ skippedCount }}</div>
     </div>
     <div class="ui-stat">
-      <div class="ui-stat-label">Gửi lỗi / Thất bại (FAILED)</div>
+      <div class="ui-stat-label">Gửi lỗi</div>
       <div class="ui-stat-value text-danger">{{ failedCount }}</div>
     </div>
   </div>
@@ -65,9 +65,9 @@
       <label class="ui-label">Trạng thái</label>
       <select class="ui-select" [(ngModel)]="selectedStatus" (change)="onFilterChange()">
         <option value="">-- Tất cả trạng thái --</option>
-        <option value="SENT">SENT (Đã gửi)</option>
-        <option value="FAILED">FAILED (Thất bại)</option>
-        <option value="SKIPPED">SKIPPED (Bỏ qua)</option>
+        <option value="SENT">Đã gửi</option>
+        <option value="FAILED">Lỗi</option>
+        <option value="SKIPPED">Bỏ qua</option>
       </select>
     </div>
 
@@ -103,10 +103,10 @@
         <table class="ui-table">
           <thead>
             <tr>
-              <th>ID</th>
+              <th>Số thứ tự</th>
               <th>Loại thư</th>
               <th>Mã lịch</th>
-              <th>Mã BN</th>
+              <th>Mã hồ sơ BN</th>
               <th>Giờ khám</th>
               <th>Email người nhận</th>
               <th>Trạng thái</th>
@@ -136,7 +136,7 @@
                 </td>
                 <td>
                   <span class="ui-badge" [ngClass]="getStatusBadgeClass(item.status)">
-                    {{ item.status }}
+                    {{ getStatusLabel(item.status) }}
                   </span>
                 </td>
                 <td>{{ item.attemptCount }}</td>

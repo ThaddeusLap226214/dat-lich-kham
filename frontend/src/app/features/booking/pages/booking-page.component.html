@@ -104,11 +104,6 @@
             </select>
           </div>
 
-          <div class="ui-field">
-            <label class="ui-label is-required">Ngày khám</label>
-            <input type="date" class="ui-input" [(ngModel)]="selectedDate" (change)="onDateChange()" [disabled]="!!heldAppointment" />
-            <span class="ui-hint">Đặt trước tối đa 30 ngày (theo CS05)</span>
-          </div>
         </div>
       </article>
 
@@ -116,53 +111,14 @@
       <article class="ui-card">
         <div class="ui-card-header">
           <h2 class="ui-card-title">2. Chọn Khung giờ khám</h2>
-          @if (loadingSlots) {
-            <span class="ui-muted">Đang tải slot…</span>
-          }
         </div>
 
-        @if (loadingSlots) {
-          <div class="slots-loading">
-            <span class="material-symbols-outlined spin">sync</span> Đang kiểm tra slot trống...
-          </div>
-        } @else if (!selectedDoctorId) {
-          <p class="ui-muted">Vui lòng chọn bác sĩ để xem danh sách slot khám.</p>
-        } @else if (slots.length === 0) {
-          <div class="ui-alert ui-tone-info">
-            <span class="material-symbols-outlined">info</span>
-            <div>Bác sĩ không có ca khám hoặc không còn slot nào trong ngày này. Vui lòng chọn ngày khác.</div>
-          </div>
-        } @else {
-          <div class="slots-legend">
-            <span class="legend-item"><span class="legend-box is-available"></span> Còn trống</span>
-            <span class="legend-item"><span class="legend-box is-selected"></span> Đang chọn</span>
-            <span class="legend-item"><span class="legend-box is-occupied"></span> Đã kín / Không khả dụng</span>
-          </div>
-
-          <div class="slots-grid">
-            @for (slot of slots; track slot.startTime) {
-              <button
-                type="button"
-                class="slot-btn"
-                [class.is-available]="slot.available"
-                [class.is-occupied]="!slot.available"
-                [class.is-selected]="selectedSlot?.startTime === slot.startTime"
-                [disabled]="!slot.available || !!heldAppointment"
-                (click)="selectSlot(slot)"
-              >
-                <div class="slot-time">{{ formatTime(slot.startTime) }} - {{ formatTime(slot.endTime) }}</div>
-                <div class="slot-status">
-                  @if (selectedSlot?.startTime === slot.startTime) {
-                    ✓ Đã chọn
-                  } @else if (slot.available) {
-                    Phòng {{ slot.roomId }}
-                  } @else {
-                    Đã kín
-                  }
-                </div>
-              </button>
-            }
-          </div>
+        @for (k of [pickerKey]; track k) {
+          <app-slot-picker [doctorId]="selectedDoctorId" mode="booking" [initDate]="initDate" [initStart]="initStart"
+                           [disabled]="!!heldAppointment" (slotPicked)="onSlotPicked($event)" />
+        }
+        @if (selectedSlot) {
+          <p class="ui-hint">Đã chọn: <strong>{{ formatTime(selectedSlot.startTime) }} - {{ formatTime(selectedSlot.endTime) }}</strong>, ngày {{ selectedDate }}</p>
         }
       </article>
 
@@ -176,7 +132,7 @@
           @if (currentIdentity().role === 'PATIENT') {
             <div class="ui-field ui-field-full">
               <label class="ui-label is-required">Chọn hồ sơ bệnh nhân</label>
-              <select class="ui-select" [(ngModel)]="selectedPatientId" [disabled]="!!heldAppointment">
+              <select class="ui-select" [(ngModel)]="selectedPatientId">
                 @for (p of myPatients; track p.id) {
                   <option [ngValue]="p.id">{{ p.fullName }} (Mã #{{ p.id }} - {{ p.phone || 'Không có SĐT' }})</option>
                 }
@@ -186,13 +142,13 @@
           } @else {
             <div class="ui-field">
               <label class="ui-label is-required">Mã hồ sơ bệnh nhân (patientId)</label>
-              <input type="number" class="ui-input" [(ngModel)]="selectedPatientId" placeholder="Nhập mã hồ sơ (ví dụ: 1, 2, 3)" [disabled]="!!heldAppointment" />
+              <input type="number" class="ui-input" [(ngModel)]="selectedPatientId" placeholder="Nhập mã hồ sơ (ví dụ: 1, 2, 3)" />
             </div>
           }
 
           <div class="ui-field ui-field-full">
             <label class="ui-label">Lý do khám / Triệu chứng</label>
-            <textarea class="ui-textarea" [(ngModel)]="reason" placeholder="Mô tả triệu chứng hoặc lý do đến khám (không bắt buộc)" rows="3" [disabled]="!!heldAppointment"></textarea>
+            <textarea class="ui-textarea" [(ngModel)]="reason" placeholder="Mô tả triệu chứng hoặc lý do đến khám (không bắt buộc)" rows="3"></textarea>
           </div>
         </div>
 

@@ -9,6 +9,7 @@ import { PatientMasterService } from '../../services/patient-master.service';
 import { PatientMaster, PatientMasterSearchRequest, defaultSearchParams } from '../../models/patient-master.model';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { SearchService } from '../../../../shared/services/search.service';
+import { IdentityService } from '../../../../core/identity.service';
 import { Gender } from '../../../../shared/enums';
 import { GENDER_OPTIONS } from '../../../../shared/enums';
 import { SourceSystemService } from '../../../source-system/services/source-system.service';
@@ -30,6 +31,7 @@ import { PATIENT_STATUS_OPTIONS, PatientMasterStatusEnum } from '../../models/pa
   styleUrls: ['./patient-master-list.component.css']
 })
 export class PatientMasterListComponent implements OnInit {
+  protected readonly canWrite = inject(IdentityService).role() !== 'DOCTOR';
   @Output() viewDetail = new EventEmitter<PatientMaster>();
   @Output() editMaster = new EventEmitter<PatientMaster>();
 

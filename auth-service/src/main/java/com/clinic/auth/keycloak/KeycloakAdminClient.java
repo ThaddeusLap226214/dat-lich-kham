@@ -33,6 +33,9 @@ public class KeycloakAdminClient {
     private static final ParameterizedTypeReference<Map<String, Object>> JSON_OBJECT = new ParameterizedTypeReference<>() {
     };
 
+    public static final String WEAK_PASSWORD_MESSAGE =
+        "Mật khẩu chưa đủ mạnh: cần ít nhất 8 ký tự, có chữ hoa, chữ thường, chữ số, ký tự đặc biệt và không trùng tên đăng nhập, email";
+
     private final RestClient restClient;
     private final String realm;
     private final String clientId;
@@ -163,6 +166,14 @@ public class KeycloakAdminClient {
                 throw new BusinessException(HttpStatus.CONFLICT, "EMAIL_TAKEN", "Email đã được dùng cho tài khoản khác");
             }
             throw new BusinessException(HttpStatus.CONFLICT, "USERNAME_TAKEN", "Tên đăng nhập đã có người dùng");
+        } catch (HttpClientErrorException.BadRequest ex) {
+            String detail = ex.getResponseBodyAsString();
+            if (detail.contains("invalidPassword") || detail.contains("Invalid password")) {
+                throw new BusinessException(HttpStatus.BAD_REQUEST, "WEAK_PASSWORD", WEAK_PASSWORD_MESSAGE);
+            }
+            log.error("Keycloak trả lỗi {}: {}", ex.getStatusCode(), detail);
+            throw new BusinessException(HttpStatus.BAD_GATEWAY, "KEYCLOAK_ERROR",
+                "Máy chủ đăng nhập (Keycloak) từ chối yêu cầu");
         } catch (RestClientResponseException ex) {
             log.error("Keycloak trả lỗi {}: {}", ex.getStatusCode(), ex.getResponseBodyAsString());
             throw new BusinessException(HttpStatus.BAD_GATEWAY, "KEYCLOAK_ERROR",

@@ -145,6 +145,14 @@ class TokenAuthFilterTest {
     }
 
     @Test
+    void xemGioTrongCongKhai_chiGET() {
+        call(HttpMethod.GET, "/api/v1/slots", null);
+        assertThat(reached.get()).isNotNull();
+        expectError(HttpMethod.POST, "/api/v1/slots", null, HttpStatus.UNAUTHORIZED);
+        expectError(HttpMethod.GET, "/api/v1/appointments", null, HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
     void ghiVaoDanhMucBangGETcongKhaiNhungPOSTthiPhaiDangNhap() {
         expectError(HttpMethod.POST, "/api/v1/doctors", null, HttpStatus.UNAUTHORIZED);
     }

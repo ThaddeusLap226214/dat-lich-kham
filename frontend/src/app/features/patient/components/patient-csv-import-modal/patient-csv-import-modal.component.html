@@ -1,0 +1,142 @@
+@if (isOpen()) {
+  <div class="modal-backdrop" (click)="close()">
+    <div class="modal-dialog" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="material-symbols-outlined title-icon">upload_file</span>
+          <div>
+            <h3 class="modal-title">Import danh sách bệnh nhân (CSV)</h3>
+            <p class="modal-subtitle">Hệ thống tự động kiểm tra và lọc trùng khi nhập</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" (click)="close()" [disabled]="isUploading()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="template-bar">
+          <span class="template-hint">
+            Hỗ trợ cột: <code>fullName</code>, <code>dateOfBirth</code> (<code>dd/MM/yyyy</code> hoặc <code>yyyy-MM-dd</code>),
+            <code>gender</code>, <code>nationalId</code> / <code>idNumber</code>, <code>phoneNumber</code>, <code>address</code>.
+          </span>
+          <button type="button" class="btn-template" (click)="downloadTemplate()">
+            <span class="material-symbols-outlined">download</span>
+            Tải CSV mẫu
+          </button>
+        </div>
+
+        <div
+          class="drop-zone"
+          [class.dragging]="isDragging()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+          (click)="fileInput.click()">
+          <input
+            #fileInput
+            type="file"
+            accept=".csv,text/csv"
+            hidden
+            (change)="onFileSelected($event)" />
+          <span class="material-symbols-outlined drop-icon">cloud_upload</span>
+          @if (selectedFile(); as f) {
+            <p class="file-name">{{ f.name }} ({{ (f.size / 1024) | number:'1.1-1' }} KB)</p>
+            <p class="drop-sub">Bấm để chọn file khác</p>
+          } @else {
+            <p class="drop-title">Kéo thả file .csv vào đây hoặc bấm để chọn file</p>
+            <p class="drop-sub">Hỗ trợ mã hóa UTF-8 (có thể mở/xuất từ Excel)</p>
+          }
+        </div>
+
+        @if (result(); as res) {
+          <div class="result-section">
+            <div class="summary-grid">
+              <div class="summary-item">
+                <span class="summary-num">{{ res.totalRows }}</span>
+                <span class="summary-lbl">Tổng dòng</span>
+              </div>
+              <div class="summary-item summary-success">
+                <span class="summary-num">{{ res.createdActiveCount }}</span>
+                <span class="summary-lbl">Tạo mới (Active)</span>
+              </div>
+              <div class="summary-item summary-info">
+                <span class="summary-num">{{ res.createdTemporaryCount }}</span>
+                <span class="summary-lbl">Hồ sơ tạm</span>
+              </div>
+              <div class="summary-item summary-reuse">
+                <span class="summary-num">{{ res.reusedCount }}</span>
+                <span class="summary-lbl">Tái sử dụng</span>
+              </div>
+              <div class="summary-item summary-warn">
+                <span class="summary-num">{{ res.duplicateQueuedCount }}</span>
+                <span class="summary-lbl">Nghi trùng</span>
+              </div>
+              <div class="summary-item summary-error">
+                <span class="summary-num">{{ res.errorCount }}</span>
+                <span class="summary-lbl">Lỗi</span>
+              </div>
+            </div>
+
+            @if (res.duplicateQueuedCount > 0) {
+              <div class="duplicate-banner">
+                <span class="material-symbols-outlined">rule</span>
+                <span>Phát hiện <strong>{{ res.duplicateQueuedCount }}</strong> hồ sơ nghi trùng đã đưa vào hàng chờ duyệt.</span>
+                <a routerLink="/duplicate-queue" (click)="close()" class="banner-link">Đi tới hàng chờ duyệt →</a>
+              </div>
+            }
+
+            <div class="result-table-wrap">
+              <table class="result-table">
+                <thead>
+                  <tr>
+                    <th>Dòng</th>
+                    <th>Họ tên</th>
+                    <th>Giấy tờ / SĐT</th>
+                    <th>Kết quả</th>
+                    <th>Chi tiết</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of res.rows; track row.rowNumber) {
+                    <tr>
+                      <td>#{{ row.rowNumber }}</td>
+                      <td>{{ row.fullName || '—' }}</td>
+                      <td>{{ row.idNumber || row.phone || '—' }}</td>
+                      <td>
+                        <span class="badge"
+                          [class.badge-active]="row.outcome === 'CREATED_ACTIVE'"
+                          [class.badge-temp]="row.outcome === 'CREATED_TEMPORARY'"
+                          [class.badge-reuse]="row.outcome === 'REUSED_EXISTING'"
+                          [class.badge-error]="row.outcome === 'ERROR'">
+                          {{ outcomeLabel(row.outcome) }}
+                        </span>
+                      </td>
+                      <td class="msg-cell">{{ row.message }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="close()" [disabled]="isUploading()">Đóng</button>
+        <button
+          type="button"
+          class="btn-primary"
+          [disabled]="!selectedFile() || isUploading()"
+          (click)="submitImport()">
+          @if (isUploading()) {
+            Đang import & lọc trùng...
+          } @else {
+            <span class="material-symbols-outlined">play_arrow</span>
+            Bắt đầu Import & Lọc trùng
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

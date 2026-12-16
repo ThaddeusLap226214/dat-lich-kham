@@ -108,6 +108,19 @@ export class ReminderLogsPageComponent implements OnInit {
     }
   }
 
+  getStatusLabel(status: ReminderStatus): string {
+    switch (status) {
+      case 'SENT':
+        return 'Đã gửi';
+      case 'FAILED':
+        return 'Lỗi';
+      case 'SKIPPED':
+        return 'Bỏ qua';
+      default:
+        return status;
+    }
+  }
+
   getTypeBadgeClass(type: ReminderType): string {
     switch (type) {
       case 'BEFORE_APPOINTMENT':

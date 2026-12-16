@@ -40,12 +40,19 @@ public final class RoleRules {
         rule(WRITE, "/api/v1/work-schedules/**", ADMIN),
 
         rule(READ, "/api/v1/patients", RECEPTIONIST_DOCTOR),
+        rule(READ, "/api/v1/patients/masters/**", RECEPTIONIST_DOCTOR),
+        rule(WRITE, "/api/v1/patients/masters/**", RECEPTIONIST),
+        rule(WRITE, "/api/v1/patients/import-csv", RECEPTIONIST),
+        rule(WRITE, "/api/v1/patients/*/unlink-master", RECEPTIONIST),
         rule(READ, "/api/v1/patients/*/merge-history", RECEPTIONIST),
         rule(WRITE, "/api/v1/patients/*/identity", RECEPTIONIST),
         rule(WRITE, "/api/v1/patients/*/unmerge", RECEPTIONIST),
+        rule(WRITE, "/api/v1/patients", PATIENT_RECEPTIONIST),
+        rule(WRITE, "/api/v1/patients/*", PATIENT_RECEPTIONIST),
         rule(ANY, "/api/v1/duplicate-candidates/**", RECEPTIONIST),
 
         rule(WRITE, "/api/v1/appointments/hold", PATIENT_RECEPTIONIST),
+        rule(HttpMethod.PATCH::equals, "/api/v1/appointments/*", PATIENT_RECEPTIONIST),
         rule(READ, "/api/v1/appointments", RECEPTIONIST_DOCTOR),
 
         rule(READ, "/api/v1/reminders/logs", ADMIN_RECEPTIONIST),

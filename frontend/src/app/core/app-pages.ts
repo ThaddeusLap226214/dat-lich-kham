@@ -36,16 +36,21 @@ const ALL: Role[] = ['GUEST', 'PATIENT', 'RECEPTIONIST', 'DOCTOR', 'ADMIN'];
 // Danh sách trang của hệ thống, mỗi trang thuộc một phần việc. Sidebar và router cùng đọc danh sách này.
 export const APP_PAGES: AppPage[] = [
   {
-    path: 'register', title: 'Đăng ký', icon: 'person_add', roles: ['GUEST'], part: 'P6',
-    summary: 'Tạo tài khoản bệnh nhân mới; Auth Service cấp mã tài khoản rồi tạo người dùng trong Keycloak.',
-    tasks: [], api: { method: 'POST', path: '/auth/register' }, implemented: true
-  },
-  {
     path: 'doctors', title: 'Chuyên khoa & bác sĩ', icon: 'stethoscope', roles: ALL, part: 'P3',
     summary: 'Ai cũng xem được danh sách chuyên khoa và bác sĩ, không cần đăng nhập.',
     tasks: ['Danh sách chuyên khoa (GET /api/v1/specialties)', 'Lọc bác sĩ theo chuyên khoa (GET /api/v1/doctors?specialtyId=)', 'Xem lịch làm việc trong tuần của một bác sĩ'],
     api: { method: 'GET', path: '/doctors' },
     implemented: true
+  },
+  {
+    path: 'lich-kham-bac-si', title: 'Lịch khám của các bác sĩ', icon: 'calendar_view_week', roles: ALL, part: 'P2',
+    summary: 'Ai cũng xem được giờ còn trống của từng bác sĩ theo ngày, không cần đăng nhập.',
+    tasks: [], api: { method: 'GET', path: '/slots?doctorId=1&date={today}' }, implemented: true
+  },
+  {
+    path: 'register', title: 'Đăng ký', icon: 'person_add', roles: ['GUEST'], part: 'P6',
+    summary: 'Tạo tài khoản bệnh nhân mới; Auth Service cấp mã tài khoản rồi tạo người dùng trong Keycloak.',
+    tasks: [], api: { method: 'POST', path: '/auth/register' }, implemented: true
   },
   {
     path: 'booking', title: 'Đặt lịch khám', icon: 'event_available', roles: ['PATIENT', 'RECEPTIONIST'], part: 'P2',
@@ -70,7 +75,8 @@ export const APP_PAGES: AppPage[] = [
     path: 'my-patients', title: 'Hồ sơ bệnh nhân của tôi', icon: 'family_restroom', roles: ['PATIENT'], part: 'P1',
     summary: 'Một tài khoản quản lý nhiều hồ sơ (bản thân, con, người nhà).',
     tasks: ['Danh sách hồ sơ (GET /api/v1/patients/mine)', 'Thêm hồ sơ (POST /api/v1/patients) — hiện kết quả REUSED / CREATED_ACTIVE / CREATED_TEMPORARY', 'Sửa hồ sơ (PUT /api/v1/patients/{id})'],
-    api: { method: 'GET', path: '/patients/mine' }
+    api: { method: 'GET', path: '/patients/mine' },
+    implemented: true
   },
   {
     path: 'patients', title: 'Hồ sơ bệnh nhân', icon: 'person_search', roles: ['RECEPTIONIST', 'DOCTOR'], part: 'P1',
@@ -78,10 +84,16 @@ export const APP_PAGES: AppPage[] = [
     tasks: [], api: { method: 'GET', path: '/patients' }, implemented: true
   },
   {
+    path: 'patient-masters', title: 'Hồ sơ gốc', icon: 'folder_shared', roles: ['RECEPTIONIST', 'DOCTOR'], part: 'P1',
+    summary: 'Mỗi bệnh nhân chỉ có một hồ sơ gốc; xem chi tiết để kiểm tra các hồ sơ trùng đã gộp hoặc đang chờ duyệt.',
+    tasks: [], api: { method: 'GET', path: '/patients/masters' }, implemented: true
+  },
+  {
     path: 'duplicate-queue', title: 'Hàng chờ duyệt hồ sơ trùng', icon: 'rule', roles: ['RECEPTIONIST'], part: 'P1',
     summary: 'Các cặp hồ sơ nghi là cùng một người; lễ tân so sánh rồi gộp hoặc xác nhận không trùng.',
     tasks: ['Danh sách + số lượng chờ (GET /api/v1/duplicate-candidates, /count)', 'So sánh hai hồ sơ cạnh nhau', 'Gộp (POST …/{id}/merge) hoặc không trùng (POST …/{id}/reject)', 'Tách hồ sơ đã gộp nhầm (POST /api/v1/patients/{id}/unmerge)'],
-    api: { method: 'GET', path: '/duplicate-candidates' }
+    api: { method: 'GET', path: '/duplicate-candidates' },
+    implemented: true
   },
   {
     path: 'appointments', title: 'Lịch hẹn theo bác sĩ', icon: 'event_note', roles: ['RECEPTIONIST'], part: 'P2',
@@ -129,6 +141,11 @@ export const APP_PAGES: AppPage[] = [
     tasks: ['Xem 3 mẫu (GET /api/v1/reminders/templates)', 'Sửa tiêu đề, nội dung một mẫu (PUT /api/v1/reminders/templates/{type})'],
     api: { method: 'GET', path: '/reminders/templates' },
     implemented: true
+  },
+  {
+    path: 'trang-thai-he-thong', title: 'Trạng thái hệ thống', icon: 'monitor_heart', roles: ['ADMIN'], part: 'P4',
+    summary: 'Quản trị viên xem các thành phần của hệ thống có đang chạy không.',
+    tasks: [], api: { method: 'GET', path: '/specialties' }, implemented: true
   }
 ];
 

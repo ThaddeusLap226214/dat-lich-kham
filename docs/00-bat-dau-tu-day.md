@@ -77,6 +77,8 @@ docker compose up -d --build
 | Lần đầu | Khoảng 2,5 phút + thời gian tải image nền (1–2 GB, tùy mạng) | Build 7 module Java và web, tạo cơ sở dữ liệu, nạp dữ liệu mẫu |
 | Các lần sau (`docker compose up -d`) | Khoảng 30 giây | Chỉ khởi động container |
 
+Trên Windows, thay cho lệnh cuối có thể bấm đúp **`THIET-LAP-LAN-DAU.cmd`** ở thư mục repo: kiểm máy (Docker, RAM, cổng bị chiếm), build lần lượt từng service để không vượt RAM (mục 6.6), bật hệ thống, chờ đủ container `healthy` rồi mở web.
+
 Kiểm tra trạng thái:
 
 ```powershell
@@ -99,17 +101,18 @@ Thứ tự khởi động được điều khiển bởi `depends_on … conditi
 | **http://localhost:4200** | Web | Giao diện người dùng |
 | http://localhost:8080 | API Gateway | Cổng vào duy nhất của mọi API (`/api/v1/...`) |
 | http://localhost:8180/admin | Keycloak (quản trị) | Xem người dùng, vai trò của realm `dat-lich-kham`; khóa tài khoản, đổi vai trò, đặt lại mật khẩu. Tài khoản `admin` / `admin_pw` (đổi trong `.env`) |
-| http://localhost:8180/realms/dat-lich-kham/account | Keycloak (tài khoản cá nhân) | Đăng nhập thử bằng tài khoản mẫu, ví dụ `benhnhan` / `123456` |
+| http://localhost:8180/realms/dat-lich-kham/account | Keycloak (tài khoản cá nhân) | Đăng nhập thử bằng tài khoản mẫu, ví dụ `benhnhan` / `Hoa.Le#2026` |
 | http://localhost:8761 | Eureka | Xem các service đã đăng ký vào danh bạ |
 | http://localhost:15672 | RabbitMQ Management | Xem exchange, hàng đợi, tin nhắn. Tài khoản `clinic` / `clinic_pw` |
 | http://localhost:8025 | Mailpit | Xem email nhắc lịch đã gửi |
 | `localhost:3307` | MySQL | Kết nối bằng công cụ xem CSDL (mục 6.5) |
 
-Tài khoản mẫu (mật khẩu chung `123456`): `admin`, `letan`, `bs.an`, `bs.binh`, `benhnhan`; đủ 11 tài khoản ở [`02-co-so-du-lieu.md`](02-co-so-du-lieu.md) mục 5.
+Tài khoản mẫu (mỗi tài khoản một mật khẩu, xem bảng ở [`02-co-so-du-lieu.md`](02-co-so-du-lieu.md) mục 5; chỉ là dữ liệu demo): `admin`, `letan`, `bs.an`, `bs.binh`, `benhnhan`; đủ 11 tài khoản ở [`02-co-so-du-lieu.md`](02-co-so-du-lieu.md) mục 5.
 
 ### 2.7. Kiểm tra trên web
 
-Mở http://localhost:4200. Trang chủ gọi thật một API của mỗi thành phần qua Gateway và hiển thị kết quả:
+Mở http://localhost:4200. Khách chưa đăng nhập thấy trang giới thiệu NHA V2; đã đăng nhập thì trang chủ chào theo vai ("Xin chào…" và các việc của vai đó).
+Tình trạng từng thành phần xem ở trang **Trạng thái hệ thống** (`/trang-thai-he-thong`, chỉ vai quản trị): trang này gọi thật một API của mỗi thành phần qua Gateway và hiển thị kết quả:
 
 | Kết quả | Ý nghĩa |
 |---|---|
@@ -121,19 +124,21 @@ Thành phần nào đã có phần xử lý thì báo 200, phần còn chờ ng�
 
 **Đăng nhập (Keycloak).**
 
-Bấm **Đăng nhập** ở góc phải thanh đầu trang: web chuyển sang trang Keycloak, đăng nhập xong quay lại đúng trang đang mở. Web gắn token vào mọi request; Gateway xác minh token, gắn `X-User-Id`, `X-User-Role`, `X-Doctor-Id` rồi chuyển xuống service (xem `03-hop-dong-api.md` mục A5). Header mà client tự gửi lên Gateway bị xóa. Token hết hạn thì web tự sang lại Keycloak. Menu bên trái thay đổi theo vai trò. Ô "Chế độ thử" đã bỏ.
+Bấm **Đăng nhập** ở góc phải thanh đầu trang: web chuyển sang trang Keycloak (theme `nha-v2` ở `docker/keycloak/themes/`, có "Quên mật khẩu" gửi thư qua Mailpit và nút tài khoản dùng thử), đăng nhập xong quay lại đúng trang đang mở. Web gắn token vào mọi request; Gateway xác minh token, gắn `X-User-Id`, `X-User-Role`, `X-Doctor-Id` rồi chuyển xuống service (xem `03-hop-dong-api.md` mục A5). Header mà client tự gửi lên Gateway bị xóa. Token hết hạn thì web tự sang lại Keycloak. Menu bên trái thay đổi theo vai trò. Ô "Chế độ thử" đã bỏ.
 
-Mọi vai trò đều thấy *Trang chủ* và *Chuyên khoa & bác sĩ*; ngoài ra:
+Mọi vai trò đều thấy *Trang chủ*, *Chuyên khoa & bác sĩ* và *Lịch khám của các bác sĩ* (xem giờ trống, công khai; nút "Đăng ký lịch này" với khách, bệnh nhân, lễ tân — khách bấm thì đăng nhập rồi về form đặt lịch đã điền sẵn); ngoài ra:
 
 | Vai trò | Tài khoản mẫu | Trang riêng trong menu |
 |---|---|---|
 | Khách | — | Đăng ký (và nút Đăng nhập ở thanh đầu trang) |
 | Bệnh nhân | `benhnhan` | Đặt lịch, Lịch khám của tôi, Hồ sơ bệnh nhân của tôi |
-| Lễ tân | `letan` | Đặt lịch, Hồ sơ bệnh nhân, Hàng chờ duyệt hồ sơ trùng, Lịch hẹn theo bác sĩ, Nhật ký thông báo |
-| Bác sĩ | `bs.an` | Hồ sơ bệnh nhân, Lịch khám trong ngày |
-| Quản trị | `admin` | Chuyên khoa – bác sĩ – phòng, Lịch làm việc, Tài khoản, Nhật ký thông báo, Mẫu thư |
+| Lễ tân | `letan` | Đặt lịch, Hồ sơ bệnh nhân, Hồ sơ gốc, Hàng chờ duyệt hồ sơ trùng, Lịch hẹn theo bác sĩ, Nhật ký thông báo |
+| Bác sĩ | `bs.an` | Hồ sơ bệnh nhân, Hồ sơ gốc (chỉ xem), Lịch khám trong ngày |
+| Quản trị | `admin` | Chuyên khoa – bác sĩ – phòng, Lịch làm việc, Tài khoản, Nhật ký thông báo, Mẫu thư, Trạng thái hệ thống |
 
-Mật khẩu chung của các tài khoản mẫu là `123456` (lưu ở Keycloak). Mỗi trang chưa hoàn thiện hiển thị phần việc phụ trách, danh sách việc cần làm, API chính và nút **Gọi thử** để xem phản hồi thật của backend.
+Trang mẫu giao diện cho nhóm (`/ui-kit`) không có trong menu, gõ thẳng địa chỉ để mở.
+
+Mật khẩu của các tài khoản mẫu nằm ở bảng mục 5 của `02-co-so-du-lieu.md` (lưu ở Keycloak); trang đăng nhập có sẵn ô *Tài khoản dùng thử* tự điền. Mỗi trang chưa hoàn thiện hiển thị phần việc phụ trách, danh sách việc cần làm, API chính và nút **Gọi thử** để xem phản hồi thật của backend.
 
 **Xong khi:** `docker compose ps` đủ 12 container `healthy`; trang chủ http://localhost:4200 mở được; đăng nhập `letan` thấy menu lễ tân.
 
@@ -153,6 +158,8 @@ Mở Docker Desktop, chờ góc dưới trái hiện *Engine running*, rồi ch�
 | Dùng xong, trả RAM cho Windows | `docker compose stop` → chuột phải biểu tượng Docker ở khay hệ thống → **Quit Docker Desktop** → `wsl --shutdown` | Tắt container thôi thì máy ảo Docker vẫn giữ 2–5 GB RAM |
 
 `up -d` **không build lại code**: chỉ dùng khi code trên máy không đổi so với lần bật trước.
+
+Trên Windows có thể bấm đúp: **`BAT-DEMO.cmd`** (tự mở Docker Desktop nếu chưa chạy, bật, chờ `healthy`, mở web) và **`TAT.cmd`** (dừng container giữ dữ liệu, rồi tắt Docker Desktop). Vừa pull code mới thì dùng `THIET-LAP-LAN-DAU.cmd` để build lại.
 
 ### 3.2. Cập nhật khi có thay đổi
 
@@ -191,8 +198,8 @@ Cột "Trạng thái": ✅ đã chạy "Cách kiểm" và đạt (31/10/2026, tr
 
 | # | Thành phần | Đã có gì | Cách kiểm | Trạng thái |
 |---|---|---|---|---|
-| 1 | Hạ tầng | 12 container: 5 service nghiệp vụ, Auth, Gateway, Eureka, MySQL (6 database), RabbitMQ, Mailpit, Keycloak, web | `docker compose ps` đủ 12 dòng `healthy`; trang chủ web `http://localhost:4200` báo các thành phần UP | ✅ 12/12 `healthy`, 6 database |
-| 2 | Đăng nhập Keycloak | Realm (vùng tài khoản) nạp sẵn 11 tài khoản mẫu khớp `auth_db`, 4 vai trò; token có `accountId`, `role`, `doctorId` | Mở `http://localhost:8180/realms/dat-lich-kham/account`, đăng nhập bằng `benhnhan` / `123456`; trang quản trị `http://localhost:8180/admin` (`admin` / `admin_pw`) → realm `dat-lich-kham` → *Users* đủ 11 | ✅ 11 người dùng; token mẫu của `benhnhan` có `accountId` 5, `role` PATIENT; `bs.an` có `doctorId` 1 |
+| 1 | Hạ tầng | 12 container: 5 service nghiệp vụ, Auth, Gateway, Eureka, MySQL (6 database), RabbitMQ, Mailpit, Keycloak, web | `docker compose ps` đủ 12 dòng `healthy`; trang *Trạng thái hệ thống* (đăng nhập `admin`) báo các thành phần UP | ✅ 12/12 `healthy`, 6 database |
+| 2 | Đăng nhập Keycloak | Realm (vùng tài khoản) nạp sẵn 11 tài khoản mẫu khớp `auth_db`, 4 vai trò; token có `accountId`, `role`, `doctorId` | Mở `http://localhost:8180/realms/dat-lich-kham/account`, đăng nhập bằng `benhnhan` / `Hoa.Le#2026`; trang quản trị `http://localhost:8180/admin` (`admin` / `admin_pw`) → realm `dat-lich-kham` → *Users* đủ 11 | ✅ 11 người dùng; token mẫu của `benhnhan` có `accountId` 5, `role` PATIENT; `bs.an` có `doctorId` 1 |
 | 3 | Auth Service (trọn phần) | Đăng ký; tài khoản của tôi; danh sách, tạo, khóa / mở tài khoản nhân viên (gọi Keycloak Admin API, có bù trừ khi một bên lỗi); trang *Đăng ký* và trang quản trị *Tài khoản* | Trang *Đăng ký* tạo tài khoản mới → đăng nhập Keycloak được bằng tài khoản đó; chọn vai trò `admin`, trang *Tài khoản* tạo được tài khoản bác sĩ | ⬜ Phần API đã kiểm đạt (đăng ký, trùng tên / email, tạo bác sĩ, khóa / mở, Keycloak tắt thì không còn dòng thừa); hai trang build được nhưng chưa bấm thử trên trình duyệt |
 | 4 | Giao diện chung | `frontend/src/styles/ui.css` (lớp `ui-*`), `shared/ui/` (nhãn trạng thái, hiển thị lỗi API), trang mẫu `/ui-kit` | `http://localhost:4200/ui-kit` hiển thị mẫu và quy tắc dùng | ⬜ Đã có trong code, `ng build` qua; chưa mở trình duyệt xem |
 | 5 | Lỗi chung | Mọi service trả 404, 405 đúng dạng `ApiError` (`03-hop-dong-api.md` A4); Gateway trả 503 đủ trường khi service tắt | Gọi một đường dẫn không tồn tại ở bất kỳ service → 404 dạng `ApiError` | ✅ 404, 405, `/internal` từ ngoài → 404, API ghép → 501, Provider tắt → 503 có `path` |
@@ -200,7 +207,7 @@ Cột "Trạng thái": ✅ đã chạy "Cách kiểm" và đạt (31/10/2026, tr
 | 7 | Correlation ID (mã truy vết request) | Gateway sinh `X-Correlation-Id`, mọi service ghi mã này vào log và chuyển tiếp khi gọi service khác | Gọi một API qua Gateway → log Gateway và log service có cùng một mã (`docker compose logs api-gateway auth-service`, mã nằm trong `[...]`) | ✅ Gateway và Auth cùng mã. Phần chuyển tiếp sang service thứ hai kiểm khi có API gọi nhau chạy được (P2-3) |
 | 8 | API nội bộ giờ làm việc (Provider) | `GET /internal/v1/doctors/{id}/working-hours?date=` | Bác sĩ 1, một ngày thứ Hai → 2 ca (07:30–11:30 và 13:30–16:30, 20 phút); Chủ nhật → `shifts` rỗng. Gọi từ trong mạng Docker: `docker exec scheduling-service curl -s "http://provider-service:8082/internal/v1/doctors/1/working-hours?date=2026-11-02"` | ✅ |
 | 9 | API nội bộ bác sĩ, phòng theo mã (Provider) | `GET /internal/v1/doctors?ids=`, `GET /internal/v1/rooms?ids=` | `?ids=1,2` trả đúng 2 bác sĩ kèm tên chuyên khoa (gọi như dòng 8) | ✅ |
-| 10 | Đăng nhập Keycloak | Web chuyển sang trang Keycloak, gắn token vào request; Gateway xác minh token và gắn `X-User-*` (thay Chế độ thử cũ) | Bấm Đăng nhập, vào `letan` / `123456` → menu lễ tân | ⬜ chờ merge nhánh `feature/gateway-bao-mat` |
+| 10 | Đăng nhập Keycloak | Web chuyển sang trang Keycloak, gắn token vào request; Gateway xác minh token và gắn `X-User-*` (thay Chế độ thử cũ) | Bấm Đăng nhập, vào `letan` / `Le.Tan#2026` → menu lễ tân | ⬜ chờ merge nhánh `feature/gateway-bao-mat` |
 | 11 | Dữ liệu mẫu | 11 tài khoản, 24 hồ sơ (đủ tình huống trùng, 8 lần gộp, 2 lần tách), 24 lịch hẹn tính theo ngày chạy, 17 dòng nhật ký thông báo, 3 mẫu thư; mọi bảng sinh ra khi thao tác có ít nhất 10 dòng | [`02-co-so-du-lieu.md`](02-co-so-du-lieu.md) mục 5 | ✅ Kiểm 31/10/2026 trên volume trống: đủ số dòng mọi bảng; tài khoản 5 có lịch 1, 6, 7, 13; 7 lịch `CONFIRMED`; 2 cặp `PENDING`; hồ sơ đã gộp không còn lịch; lịch chuyển / trả lại đúng hồ sơ; mỗi lần gộp / tách có sự kiện bên Scheduling |
 | 12 | Tài liệu | 5 file trong `docs/` (bảng "Bộ tài liệu" ở đầu file này) | Mở từng file trên GitHub, bấm thử các liên kết | ✅ Đủ 5 file, mọi liên kết giữa các file trỏ đúng |
 | 13 | Dữ liệu cho trạng thái "không đến" | Bảng `appointments` có trạng thái `NO_SHOW`, cột `no_show_at`; lịch `NO_SHOW` vẫn giữ khóa slot (CS10, `01-nghiep-vu-va-dac-ta-chuc-nang.md` mục 7). API ghi nhận là việc P2-10 | Trên `scheduling_db`: `UPDATE appointments SET status='NO_SHOW', no_show_at=NOW() WHERE id=6` chạy được | ✅ Lịch 6 thành `NO_SHOW`, vẫn giữ `slot_lock` |
@@ -334,6 +341,7 @@ Các mật khẩu trên là giá trị mặc định chỉ dùng khi chạy trê
 | `port is already allocated` | Cổng 3307, 8080, 4200… đang bị chương trình khác dùng | Tắt chương trình đó, hoặc đổi số cổng bên trái trong `ports:` của `docker-compose.yml` |
 | Sửa `schema.sql` nhưng bảng không đổi | `CREATE TABLE IF NOT EXISTS` bỏ qua bảng đã có | `docker compose down -v` rồi `docker compose up -d --build` (mất dữ liệu trên máy mình) |
 | Một container báo `unhealthy` hoặc tự khởi động lại liên tục | Lỗi khi khởi động service | `docker compose logs <tên-service>` và tìm dòng `ERROR` / `Caused by` |
+| Đăng nhập báo tài khoản bị khóa tạm ("Tài khoản tạm thời bị khóa") | Keycloak chống đoán mật khẩu: nhập sai 5 lần thì khóa 60 giây, mỗi lần sai tiếp cộng thêm 60 giây (tối đa 15 phút) | Chờ hết thời gian, hoặc gỡ ngay (khi demo): `docker exec keycloak /opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:8080 --realm master --user admin --password <mật-khẩu-admin-Keycloak>` rồi `docker exec keycloak /opt/keycloak/bin/kcadm.sh delete attack-detection/brute-force/users -r dat-lich-kham` (gỡ khóa mọi người dùng; một người: thêm `/<id-người-dùng>`). Hoặc vào `http://localhost:8180/admin` → realm `dat-lich-kham` → *Users* → chọn người dùng → bật lại *Enabled* / bỏ khóa tạm |
 | Build frontend báo `npm ci … not in sync` | `package-lock.json` lệch `package.json` | Trong `frontend/`: `npm install --package-lock-only`, rồi build lại |
 
 ### 6.7. Kiểm thử trên Docker
