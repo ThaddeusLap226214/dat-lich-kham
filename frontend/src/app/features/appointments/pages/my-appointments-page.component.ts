@@ -99,7 +99,7 @@ import { StatusBadgeComponent } from '../../../shared/ui/status-badge.component'
                     <div><strong>{{ formatDateTime(a.startTime) }}</strong></div>
                     <div style="font-size: 0.85em; opacity: 0.75;">đến {{ a.endTime ? a.endTime.slice(11, 16) : '—' }}</div>
                   </td>
-                  <td>{{ a.patient?.fullName || 'Không rõ' }}</td>
+                  <td>{{ a.patient?.fullName || (a.patientId ? 'Bệnh nhân #' + a.patientId : 'Không rõ') }}</td>
                   <td>
                     @if (a.doctor) {
                       <div><strong>{{ a.doctor.fullName }}</strong></div>
@@ -107,10 +107,10 @@ import { StatusBadgeComponent } from '../../../shared/ui/status-badge.component'
                         <div style="font-size: 0.85em; opacity: 0.75;">{{ a.doctor.specialtyName }}</div>
                       }
                     } @else {
-                      <span>Không rõ</span>
+                      <span>{{ a.doctorId ? 'Bác sĩ #' + a.doctorId : 'Không rõ' }}</span>
                     }
                   </td>
-                  <td>{{ a.room?.name || 'Không rõ' }}</td>
+                  <td>{{ a.room?.name || (a.roomId ? 'Phòng #' + a.roomId : 'Không rõ') }}</td>
                   <td><app-status-badge kind="appointment" [value]="a.status" /></td>
                   <td>
                     @if (a.cancelReason) {
