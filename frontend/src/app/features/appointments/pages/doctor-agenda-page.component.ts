@@ -64,12 +64,12 @@ import { StatusBadgeComponent } from '../../../shared/ui/status-badge.component'
                   <td>#{{ a.appointmentId }}</td>
                   <td><strong>{{ a.startTime ? a.startTime.slice(11, 16) : '—' }} – {{ a.endTime ? a.endTime.slice(11, 16) : '—' }}</strong></td>
                   <td>
-                    <div><strong>{{ a.patient?.fullName || 'Không rõ' }}</strong></div>
+                    <div><strong>{{ a.patient?.fullName || (a.patientId ? 'Bệnh nhân #' + a.patientId : 'Không rõ') }}</strong></div>
                     @if (a.patient?.dateOfBirth) {
                       <div style="font-size: 0.85em; opacity: 0.75;">Sinh: {{ a.patient?.dateOfBirth }}</div>
                     }
                   </td>
-                  <td>{{ a.room?.name || 'Không rõ' }}</td>
+                  <td>{{ a.room?.name || (a.roomId ? 'Phòng #' + a.roomId : 'Không rõ') }}</td>
                   <td>{{ a.reason || '—' }}</td>
                   <td><app-status-badge kind="appointment" [value]="a.status" /></td>
                   <td>

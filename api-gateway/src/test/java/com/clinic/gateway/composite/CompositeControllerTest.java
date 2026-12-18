@@ -120,6 +120,8 @@ class CompositeControllerTest {
             assertThat(views).hasSize(1);
             assertThat(views.get(0).doctor()).isNull();
             assertThat(views.get(0).room()).isNull();
+            assertThat(views.get(0).doctorId()).isEqualTo(1L);
+            assertThat(views.get(0).roomId()).isEqualTo(1L);
             assertThat(views.get(0).patient().fullName()).isEqualTo("Lê Thị Hoa");
         }).verifyComplete();
     }
@@ -137,6 +139,7 @@ class CompositeControllerTest {
             assertThat(views).hasSize(1);
             assertThat(views.get(0).doctor().fullName()).isEqualTo("Nguyễn Văn An");
             assertThat(views.get(0).patient()).isNull();
+            assertThat(views.get(0).patientId()).isEqualTo(1L);
         }).verifyComplete();
         verify(scheduling).findByAccount(5L, List.of());
     }

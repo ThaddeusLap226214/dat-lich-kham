@@ -26,6 +26,9 @@ export interface AppointmentView {
   reason?: string;
   cancelReason?: string;
   bookedByAccountId?: number;
+  doctorId?: number | null;
+  roomId?: number | null;
+  patientId?: number | null;
   doctor?: DoctorInfo | null;
   room?: RoomInfo | null;
   patient?: PatientInfo | null;

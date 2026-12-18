@@ -53,6 +53,10 @@ services:
     container_name: mailpit
     restart: unless-stopped
     mem_limit: 64m
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    volumes:
+      - mailpit-data:/data
     ports:
       - "8025:8025"
 
@@ -310,3 +314,4 @@ services:
 
 volumes:
   mysql-data:
+  mailpit-data:

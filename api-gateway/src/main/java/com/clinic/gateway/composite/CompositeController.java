@@ -66,7 +66,7 @@ public class CompositeController {
             new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Scheduling không phản hồi")));
     }
 
-    // Bước 3 đến 5: gom mã, gọi song song, ghép; nguồn phụ lỗi thì phần đó để null
+    // Bước 3 đến 5: gom mã, gọi song song, ghép; nguồn phụ lỗi thì phần đó để null, vẫn giữ mã để web hiện "Bác sĩ #14"
     private Mono<List<AppointmentView>> compose(List<RemoteData.Appointment> appointments) {
         if (appointments.isEmpty()) {
             return Mono.just(List.of());
@@ -97,6 +97,7 @@ public class CompositeController {
     private static AppointmentView toView(RemoteData.Appointment a, RemoteData.Doctor doctor, RemoteData.Room room,
                                           RemoteData.Patient patient) {
         return new AppointmentView(a.id(), a.status(), a.startTime(), a.endTime(), a.reason(), a.cancelReason(), a.bookedByAccountId(),
+            a.doctorId(), a.roomId(), a.patientId(),
             doctor == null ? null : new AppointmentView.DoctorView(doctor.id(), doctor.fullName(), doctor.title(),
                 doctor.specialtyName()),
             room == null ? null : new AppointmentView.RoomView(room.id(), room.code(), room.name()),

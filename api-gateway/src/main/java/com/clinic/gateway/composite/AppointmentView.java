@@ -10,6 +10,9 @@ public record AppointmentView(
     String reason,
     String cancelReason,
     Long bookedByAccountId,
+    Long doctorId,
+    Long roomId,
+    Long patientId,
     DoctorView doctor,
     RoomView room,
     PatientView patient) {
