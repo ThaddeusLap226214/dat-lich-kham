@@ -53,7 +53,7 @@ function Wait-Healthy([int]$GiayToiDa = 300) {
 function Show-DiaChi {
     Write-Host ''
     Write-Host 'Địa chỉ:' -ForegroundColor Cyan
-    Write-Host "  Web                 $WEB_URL   (tài khoản mẫu: admin, letan, bs.an, benhnhan — mật khẩu 123456)"
+    Write-Host "  Web                 $WEB_URL   (tài khoản mẫu: admin, letan, bs.an, benhnhan — mật khẩu riêng từng tài khoản ở docs/02-co-so-du-lieu.md mục 5)"
     Write-Host '  Mailpit (hộp thư)   http://localhost:8025'
     Write-Host '  RabbitMQ            http://localhost:15672   (clinic / clinic_pw)'
     Write-Host '  Eureka              http://localhost:8761'

@@ -1,4 +1,4 @@
--- Tài khoản demo. Mật khẩu (chung là 123456) nằm ở Keycloak, xem docker/keycloak/realm-dat-lich-kham.json.
+-- Tài khoản demo. Mật khẩu (riêng từng tài khoản, bảng ở docs/02-co-so-du-lieu.md mục 5) nằm ở Keycloak, xem docker/keycloak/realm-dat-lich-kham.json.
 -- id cố định vì service khác dùng các mã này trong dữ liệu mẫu (Patient: 2 = lễ tân, 5 = bệnh nhân)
 -- keycloak_user_id khớp "id" của người dùng trong file realm; doctor_id trỏ tới bác sĩ bên Provider (1 = Nguyễn Văn An, 2 = Trần Thị Bình)
 INSERT IGNORE INTO accounts (id, username, keycloak_user_id, full_name, email, phone, role, doctor_id) VALUES
