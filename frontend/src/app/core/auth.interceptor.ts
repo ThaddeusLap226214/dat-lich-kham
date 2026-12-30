@@ -10,6 +10,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
   const identity = inject(IdentityService);
+  if (!identity.syncAccount()) {
+    return EMPTY;
+  }
   const token = identity.accessToken();
   if (!token && identity.hasStoredToken()) {
     identity.sessionExpired();
@@ -18,7 +21,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const outgoing = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
   return next(outgoing).pipe(
     catchError((err: unknown) => {
-      if (token && err instanceof HttpErrorResponse && err.status === 401) {
+      // Tab khác vừa lấy token mới thì 401 của token cũ không được xóa token mới
+      if (token && err instanceof HttpErrorResponse && err.status === 401 && identity.isStoredToken(token)) {
         identity.sessionExpired();
       }
       return throwError(() => err);

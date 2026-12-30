@@ -43,8 +43,13 @@ export class IdentityService {
     } catch {
       // Keycloak chưa bật: vẫn mở web ở chế độ khách
     }
+    // Token hết hạn còn lưu từ lần mở trước: bỏ đi, mở web ở chế độ khách
+    if (this.hasStoredToken() && !this.accessToken()) {
+      this.oauth.logOut(true);
+    }
     this.refresh();
     this.restoreReturnUrl();
+    this.followOtherTabs();
   }
 
   login(returnUrl: string = window.location.pathname + window.location.search): void {
@@ -52,6 +57,7 @@ export class IdentityService {
   }
 
   logout(): void {
+    this.current.set(GUEST);
     this.oauth.logOut();
   }
 
@@ -70,6 +76,36 @@ export class IdentityService {
 
   hasStoredToken(): boolean {
     return !!this.oauth.getAccessToken();
+  }
+
+  isStoredToken(token: string): boolean {
+    return this.oauth.getAccessToken() === token;
+  }
+
+  // Tab khác đã đăng xuất hoặc đổi tài khoản: trả false và về trang chủ theo trạng thái mới.
+  // Không tải lại tại chỗ: trang cần đăng nhập sẽ sang Keycloak khi phiên cũ có thể chưa đóng xong, rồi tự đăng nhập lại
+  syncAccount(): boolean {
+    const token = this.oauth.getAccessToken();
+    const stored = token ? this.fromClaims(this.decode(token)) : GUEST;
+    if (stored.accountId === this.current().accountId) {
+      return true;
+    }
+    window.location.assign('/');
+    return false;
+  }
+
+  private followOtherTabs(): void {
+    window.addEventListener('storage', event => {
+      if (event.key === 'access_token' || event.key === null) {
+        this.syncAccount();
+      }
+    });
+    // Trang lấy lại từ bộ nhớ khi bấm Back không nhận được sự kiện storage đã qua
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) {
+        this.syncAccount();
+      }
+    });
   }
 
   private refresh(): void {
